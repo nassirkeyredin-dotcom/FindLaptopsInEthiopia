@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Bell, Bot, Calculator, ChevronsLeft, ChevronsRight, Database, GitCompare, LayoutDashboard,
-  Menu, Search, Settings as SettingsIcon, Star, Users, Scale,
+  Menu, Search, Settings as SettingsIcon, Star, Users, Scale, MoreHorizontal,
 } from 'lucide-react';
 import { LogOut } from 'lucide-react';
 import { logout } from './components/LoginGate';
@@ -183,6 +183,16 @@ export default function App() {
                 </button>
               </div>
             )}
+            <div className="mb-1 flex gap-1 sm:hidden">
+              {compareIds.length > 0 && (
+                <button className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-white/10 py-2 text-xs text-white" onClick={() => { setMobileOpen(false); setCompareOpen(true); }}>
+                  <GitCompare className="h-4 w-4" /> Compare ({compareIds.length})
+                </button>
+              )}
+              <button className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-white/10 py-2 text-xs text-white" onClick={logout}>
+                <LogOut className="h-4 w-4" /> Sign out
+              </button>
+            </div>
             <button className="hidden w-full items-center justify-center rounded-lg py-2 hover:bg-white/5 lg:flex" onClick={() => setCollapsed((c) => !c)} title="Collapse sidebar">
               {collapsed ? <ChevronsRight className="h-4 w-4" /> : <ChevronsLeft className="h-4 w-4" />}
             </button>
@@ -190,10 +200,11 @@ export default function App() {
         </aside>
 
         <div className={cx('flex min-w-0 flex-1 flex-col transition-all duration-200', collapsed ? 'lg:pl-[68px]' : 'lg:pl-64')}>
-          <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-slate-200 bg-white/90 px-4 backdrop-blur">
-            <button className="btn btn-ghost lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open menu"><Menu className="h-5 w-5" /></button>
+          <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-slate-200 bg-white/90 px-3 backdrop-blur sm:h-16 sm:gap-3 sm:px-4">
+            <button className="btn btn-ghost hidden sm:inline-flex lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open menu"><Menu className="h-5 w-5" /></button>
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-royal text-xs font-bold text-white sm:hidden">ET</div>
             <div className="hidden text-sm font-semibold text-slate-900 sm:block">Ethiopia Laptop Deal Finder</div>
-            <div className="ml-auto flex items-center gap-3">
+            <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
               <div className="flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs sm:text-sm" role="group" aria-label="Posted within">
                 {([[12, '12h'], [24, '24h'], [0, 'All']] as const).map(([h, label]) => (
                   <button key={h} type="button" aria-pressed={(state.settings.freshWindowHours ?? 0) === h}
@@ -202,9 +213,9 @@ export default function App() {
                     onClick={() => updateSettings({ freshWindowHours: h })}>{label}</button>
                 ))}
               </div>
-              <Toggle checked={state.settings.addisOnly} onChange={(v) => updateSettings({ addisOnly: v })} label={<span className="text-xs sm:text-sm">Addis Ababa only</span>} />
+              <Toggle checked={state.settings.addisOnly} onChange={(v) => updateSettings({ addisOnly: v })} label={<span className="text-xs sm:text-sm"><span className="sm:hidden">Addis</span><span className="hidden sm:inline">Addis Ababa only</span></span>} />
               {compareIds.length > 0 && (
-                <button className="btn btn-secondary btn-sm" onClick={() => setCompareOpen(true)}>
+                <button className="btn btn-secondary btn-sm hidden sm:inline-flex" onClick={() => setCompareOpen(true)}>
                   <GitCompare className="h-3.5 w-3.5" /> Compare ({compareIds.length})
                 </button>
               )}
@@ -212,7 +223,7 @@ export default function App() {
                 <Bell className="h-5 w-5 text-slate-600" />
                 {unread > 0 && <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-rose-500" />}
               </button>
-              <button className="rounded-lg p-2 hover:bg-slate-100" onClick={logout} aria-label="Sign out" title="Sign out">
+              <button className="hidden rounded-lg p-2 hover:bg-slate-100 sm:block" onClick={logout} aria-label="Sign out" title="Sign out">
                 <LogOut className="h-5 w-5 text-slate-600" />
               </button>
             </div>
@@ -226,13 +237,30 @@ export default function App() {
             </div>
           )}
 
-          <main className="mx-auto w-full max-w-[1400px] flex-1 p-4 sm:p-6">
+          <main className="mx-auto w-full max-w-[1400px] flex-1 p-3 pb-24 sm:p-6 sm:pb-6">
             <Suspense fallback={<div className="p-10 text-center text-sm text-slate-400">Loading…</div>}>
               <PageComp />
             </Suspense>
           </main>
         </div>
       </div>
+
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur sm:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }} aria-label="Main">
+        <div className="grid grid-cols-5">
+          {([...NAV_GROUPS[0].items.slice(0, 4), null] as (NavItem | null)[]).map((it) => {
+            const active = it ? page === it.id || PARENT[page] === it.id : !NAV_GROUPS[0].items.slice(0, 4).some((x) => page === x.id || PARENT[page] === x.id);
+            const Icon = it ? it.icon : MoreHorizontal;
+            return (
+              <button key={it?.id ?? 'more'} type="button" onClick={() => (it ? go(it.id) : setMobileOpen(true))}
+                className={cx('relative flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium', active ? 'text-royal' : 'text-slate-500')}>
+                <Icon className="h-5 w-5" />
+                {it ? it.label.replace('Find laptops', 'Find') : 'More'}
+                {!it && compareIds.length > 0 && <span className="absolute right-4 top-1.5 rounded-full bg-royal px-1 text-[9px] text-white">{compareIds.length}</span>}
+              </button>
+            );
+          })}
+        </div>
+      </nav>
 
       <Suspense fallback={null}>
         {detailId && <ListingDetailModal listingId={detailId} onClose={() => setDetailId(null)} />}

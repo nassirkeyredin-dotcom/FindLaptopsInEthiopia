@@ -94,15 +94,15 @@ export default function Discover() {
       </div>
 
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <input className="input max-w-xs" placeholder="Keyword search…" value={f.text} onChange={(e) => set({ text: e.target.value })} />
-        <select className="input w-auto" value={f.sort} onChange={(e) => set({ sort: e.target.value as Filters['sort'] })}>
+        <input className="input w-full sm:max-w-xs" placeholder="Keyword search…" value={f.text} onChange={(e) => set({ text: e.target.value })} />
+        <select className="input min-w-0 grow basis-[40%] sm:w-auto sm:grow-0 sm:basis-auto" value={f.sort} onChange={(e) => set({ sort: e.target.value as Filters['sort'] })}>
           <option value="score">Sort: Deal score</option>
           <option value="priceAsc">Sort: Price (low → high)</option>
           <option value="priceDesc">Sort: Price (high → low)</option>
           <option value="profit">Sort: Est. profit</option>
           <option value="newest">Sort: Newest</option>
         </select>
-        <select className="input w-auto" value={f.freshness} onChange={(e) => set({ freshness: e.target.value as Filters['freshness'] })}>
+        <select className="input min-w-0 grow basis-[40%] sm:w-auto sm:grow-0 sm:basis-auto" value={f.freshness} onChange={(e) => set({ freshness: e.target.value as Filters['freshness'] })}>
           <option value="any">Any time</option>
           <option value="5h">Last 5 Hours (Fresh)</option>
           <option value="12h">Last 12 hours</option>
@@ -116,7 +116,7 @@ export default function Discover() {
         {activeCount > 0 && <button className="btn btn-ghost" onClick={() => { set(DEFAULT_FILTERS); setNlNote(null); }}><RotateCcw className="h-4 w-4" /> Reset</button>}
       </div>
 
-      <div className="mb-3 flex flex-wrap items-center gap-1.5">
+      <div className="-mx-3 mb-3 flex items-center gap-1.5 overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&>*]:shrink-0">
         <span className="mr-1 text-xs font-medium text-slate-500">Budget:</span>
         {state.settings.budgets.map((b) => (
           <span key={b.id} className={cx('chip', f.budgetId === b.id ? 'border-royal bg-royal text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-royal')}

@@ -33,7 +33,7 @@ function MiniList({ title, items, metric, empty }: { title: string; items: Score
   const ui = useUi();
   const { now } = useStore();
   return (
-    <div className="card p-4">
+    <div className="card min-w-0 p-4">
       <div className="mb-3 text-sm font-semibold text-slate-900">{title}</div>
       {items.length === 0 ? <div className="text-xs text-slate-500">{empty ?? 'Nothing here yet.'}</div> : (
         <ul className="space-y-2">

@@ -14,3 +14,8 @@ createRoot(document.getElementById('root')!).render(
     </LoginGate>
   </StrictMode>,
 );
+
+// Installable app support (only on a real https host; skipped inside sandboxed previews).
+if (import.meta.env.PROD && 'serviceWorker' in navigator && window.self === window.top) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+}
