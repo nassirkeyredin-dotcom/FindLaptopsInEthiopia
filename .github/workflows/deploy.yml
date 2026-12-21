@@ -45,9 +45,16 @@ jobs:
       - name: Build
         # No Gemini key is put into the public site: the browser uses the built-in rules,
         # or a key each visitor enters in Settings (kept in their own browser).
+        # Login: admin / admin by default. Add a repo secret ADMIN_PASSWORD to change the password;
+        # only its SHA-256 hash is put into the site.
         env:
           GEMINI_API_KEY: ''
-        run: npx vite build
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: |
+          if [ -n "$ADMIN_PASSWORD" ]; then
+            export VITE_ADMIN_HASH=$(printf 'eldf:admin:%s' "$ADMIN_PASSWORD" | sha256sum | cut -d' ' -f1)
+          fi
+          npx vite build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

@@ -3,6 +3,8 @@ import {
   Bell, Bot, Calculator, ChevronsLeft, ChevronsRight, Database, GitCompare, LayoutDashboard,
   Menu, Search, Settings as SettingsIcon, Star, Users, Scale,
 } from 'lucide-react';
+import { LogOut } from 'lucide-react';
+import { logout } from './components/LoginGate';
 import type { Page } from './types';
 import { useStore } from './lib/store';
 import { UiCtx, type UiApi } from './lib/hooks';
@@ -209,6 +211,9 @@ export default function App() {
               <button className="relative rounded-lg p-2 hover:bg-slate-100" onClick={() => go('alerts')} aria-label="Notifications">
                 <Bell className="h-5 w-5 text-slate-600" />
                 {unread > 0 && <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-rose-500" />}
+              </button>
+              <button className="rounded-lg p-2 hover:bg-slate-100" onClick={logout} aria-label="Sign out" title="Sign out">
+                <LogOut className="h-5 w-5 text-slate-600" />
               </button>
             </div>
           </header>
