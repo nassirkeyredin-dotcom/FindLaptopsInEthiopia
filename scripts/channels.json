@@ -1,0 +1,125 @@
+{
+  "_comment": "Public Telegram channels to read via https://t.me/s/<username>. Only public channels with web preview work. Check each one sells laptops in Addis Ababa; add or remove freely.",
+  "pagesPerChannel": 5,
+  "maxAgeDays": 30,
+  "channels": [
+    {
+      "username": "dagilaptop",
+      "name": "Dagi Laptop",
+      "city": "Addis Ababa",
+      "subCity": "Megenagna",
+      "_note": "Shop address in posts: Megenagna, Bethlehem Plaza"
+    },
+    {
+      "username": "ethicomputer",
+      "name": "iDesire Computer Ethiopia",
+      "city": "Addis Ababa",
+      "subCity": null
+    },
+    {
+      "username": "Infinity_Computer",
+      "name": "Infinity Computer",
+      "city": "Addis Ababa",
+      "subCity": null
+    },
+    {
+      "username": "Dumatechstore",
+      "name": "DUMA TECH STORE",
+      "city": "Addis Ababa",
+      "subCity": null
+    },
+    {
+      "username": "amanelectronics1",
+      "name": "Aman Electronics",
+      "city": "Addis Ababa",
+      "subCity": null
+    },
+    {
+      "username": "Seba_Laptop",
+      "name": "SEBA Computer",
+      "city": "Addis Ababa",
+      "subCity": null
+    },
+    {
+      "username": "beracomputer",
+      "name": "Bera Computer (Gaming Laptop in Ethiopia)",
+      "city": "Addis Ababa",
+      "subCity": null
+    },
+    {
+      "username": "Aelaf_laptop",
+      "name": "Aelaf Computer and Electronics",
+      "city": "Not stated",
+      "subCity": null,
+      "_note": "No Addis address seen in recent posts; hidden while 'Addis Ababa only' is on"
+    },
+    {
+      "username": "Hpstoreethiopia",
+      "name": "Hp Store Ethiopia",
+      "city": "Addis Ababa",
+      "subCity": null
+    },
+    {
+      "username": "phoenixstore00",
+      "name": "Phoenix Store",
+      "city": "Addis Ababa",
+      "subCity": null
+    },
+    {
+      "username": "johncomputer1",
+      "name": "John Computer",
+      "city": "Addis Ababa",
+      "subCity": null
+    },
+    {
+      "username": "moazestore1",
+      "name": "Moaze Store",
+      "city": "Not stated",
+      "subCity": null,
+      "_note": "No Addis address seen in recent posts; hidden while 'Addis Ababa only' is on"
+    },
+    {
+      "username": "stakecomputer",
+      "name": "Stake Computer",
+      "city": "Addis Ababa",
+      "subCity": null
+    },
+    {
+      "username": "corecomputer",
+      "name": "Core Computer",
+      "city": "Addis Ababa",
+      "subCity": null
+    },
+    {
+      "username": "natComputers",
+      "name": "Nat Computers",
+      "city": "Addis Ababa",
+      "subCity": null
+    },
+    {
+      "username": "welllaptops",
+      "name": "Well Laptop",
+      "city": "Addis Ababa",
+      "subCity": null
+    },
+    {
+      "username": "abyssiniashop",
+      "name": "Abyssinia Computech",
+      "city": "Addis Ababa",
+      "subCity": null
+    },
+    {
+      "username": "onewayisj",
+      "name": "Eth Computer",
+      "city": "Not stated",
+      "subCity": null,
+      "_note": "No Addis address seen in recent posts; hidden while 'Addis Ababa only' is on"
+    },
+    {
+      "username": "Phones_and_Laptops",
+      "name": "Sell & Buy Phone & Laptop",
+      "city": "Addis Ababa",
+      "subCity": null
+    }
+  ]
+}

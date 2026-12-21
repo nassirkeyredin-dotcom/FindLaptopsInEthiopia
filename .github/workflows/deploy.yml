@@ -1,0 +1,64 @@
+# Free hosting on GitHub Pages, refreshed every 5 hours.
+# 1. Reads the public Telegram laptop channels (npm run fetch:live).
+# 2. Commits public/live-listings.json so price history carries over to the next run.
+# 3. Builds the app and deploys it to GitHub Pages.
+# One-time setup: repo Settings > Pages > Source: "GitHub Actions".
+name: Fetch listings and deploy
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 */5 * * *'   # every 5 hours (UTC), at minute 17
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: fetch-and-deploy
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Fetch Telegram channels
+        # Optional repo secret GEMINI_API_KEY: used only here, server-side, as a second opinion on parsed fields.
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: npm run fetch:live
+      - name: Save listings (keeps price history between runs)
+        run: |
+          git config user.name "live-listings-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/live-listings.json
+          git diff --cached --quiet || (git commit -m "Update live listings $(date -u +%Y-%m-%dT%H:%MZ)" && git push)
+      - name: Build
+        # No Gemini key is put into the public site: the browser uses the built-in rules,
+        # or a key each visitor enters in Settings (kept in their own browser).
+        env:
+          GEMINI_API_KEY: ''
+        run: npx vite build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

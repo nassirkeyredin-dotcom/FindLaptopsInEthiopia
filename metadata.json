@@ -1,0 +1,5 @@
+{
+  "name": "Ethiopia Laptop Deal Finder",
+  "description": "Find, score and track used-laptop deals in Addis Ababa (ETB). Honest source badges, Gemini-powered parsing and scoring with local fallbacks.",
+  "requestFramePermissions": []
+}
