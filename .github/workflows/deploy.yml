@@ -1,5 +1,6 @@
 # Free hosting on GitHub Pages, refreshed every 5 hours.
-# 1. Reads the public Telegram laptop channels (npm run fetch:live).
+# 1. Once a day looks for new shops linked from known ones (npm run discover),
+#    then reads every shop's public Telegram channel (npm run fetch:live).
 # 2. Commits public/live-listings.json so price history carries over to the next run.
 # 3. Builds the app and deploys it to GitHub Pages.
 # One-time setup: repo Settings > Pages > Source: "GitHub Actions".
@@ -31,6 +32,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Look for new shops (once a day, and on manual runs)
+        if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$(date -u +%H)" = "05" ]; then
+            npm run discover || echo "Discovery failed; keeping the current shop list"
+          fi
       - name: Fetch Telegram channels
         # Optional repo secret GEMINI_API_KEY: used only here, server-side, as a second opinion on parsed fields.
         env:
@@ -40,7 +47,7 @@ jobs:
         run: |
           git config user.name "live-listings-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/live-listings.json
+          git add public/live-listings.json scripts/discovered-channels.json
           git diff --cached --quiet || (git commit -m "Update live listings $(date -u +%Y-%m-%dT%H:%MZ)" && git push)
       - name: Build
         # No Gemini key is put into the public site: the browser uses the built-in rules,

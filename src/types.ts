@@ -46,6 +46,7 @@ export interface Verification {
   priceMethod?: 'labelled' | 'loose' | 'gemini';
   otherPrices?: number[];   // other ETB amounts in the same post (multi-item posts)
   previousPriceEtb?: number;
+  struckPrices?: number[];  // old prices the seller crossed out (❌ or strikethrough); not the asking price
   notes?: string[];
 }
 
@@ -96,6 +97,7 @@ export interface Seller {
   handle?: string;
   phone?: string;
   trust: TrustTag;
+  autoTrust?: boolean; // true while the tag is set automatically from how often the shop posts
   notes: string;
   history: SellerHistoryEntry[];
 }
@@ -141,7 +143,7 @@ export interface Settings {
   budgetsV3?: boolean;
 }
 
-export interface LiveFeedSource { channel: string; ok: boolean; posts: number; listings: number; skippedNoPrice?: number; error?: string }
+export interface LiveFeedSource { channel: string; ok: boolean; posts: number; listings: number; skippedNoPrice?: number; error?: string; discovered?: boolean }
 
 export interface LiveFeedStatus {
   url: string;
@@ -150,6 +152,8 @@ export interface LiveFeedStatus {
   loadedAt?: string;     // when this browser loaded the file
   count?: number;
   sources?: LiveFeedSource[];
+  verification?: Record<string, number>;
+  lastAdded?: number;    // new posts found by the last load in this browser
   error?: string;
 }
 

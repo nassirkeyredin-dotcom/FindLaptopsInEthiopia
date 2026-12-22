@@ -15,7 +15,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, unlinkSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { localParseListing } from '../src/lib/localParse';
+import { localParseListing, normalizePostText, splitStruckPrices } from '../src/lib/localParse';
 import { aiParseListing } from '../src/lib/gemini';
 import { DEFAULT_SETTINGS } from '../src/lib/defaults';
 import type { Listing, SubCity, Verification } from '../src/types';
@@ -24,12 +24,12 @@ import { SUB_CITIES, CONDITIONS } from '../src/types';
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '..');
 
-interface ChannelCfg { username: string; name?: string; city?: string; subCity?: SubCity | null }
+export interface ChannelCfg { username: string; name?: string; city?: string; subCity?: SubCity | null; discovered?: boolean }
 interface Config { pagesPerChannel?: number; maxAgeDays?: number; channels: ChannelCfg[] }
 
-export interface RawPost { channel: string; id: number; datetime: string; text: string; photo?: string }
+export interface RawPost { channel: string; id: number; datetime: string; text: string; photo?: string; forwardedFrom?: string }
 
-const LAPTOP_RE = /\b(laptop|notebook|thinkpad|elitebook|probook|zbook|latitude|precision|inspiron|vostro|xps|macbook|pavilion|envy|spectre|omen|victus|vivobook|zenbook|rog|tuf|ideapad|yoga|legion|surface|aspire|nitro|predator|chromebook|core\s*i[3579]|ryzen\s*[3579]|ላፕቶፕ)\b/i;
+export const LAPTOP_RE = /\b(laptop|notebook|thinkpad|elitebook|probook|zbook|latitude|precision|inspiron|vostro|xps|macbook|pavilion|envy|spectre|omen|victus|vivobook|zenbook|rog|tuf|ideapad|yoga|legion|surface|aspire|nitro|predator|chromebook|core\s*i[3579]|ryzen\s*[3579]|ላፕቶፕ)\b/i;
 const NOT_LAPTOP_RE = /\b(desktop|all[- ]in[- ]one|monitor only|printer|toner|cartridge|router|ups only|phone case)\b/i;
 
 function decodeEntities(s: string) {
@@ -41,9 +41,12 @@ function decodeEntities(s: string) {
 }
 
 function htmlToText(html: string) {
-  return decodeEntities(
-    html.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div)>/gi, '\n').replace(/<[^>]+>/g, ''),
-  ).replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+  return normalizePostText(decodeEntities(
+    html
+      // Struck-through text is an old price: mark it so the price reader skips it.
+      .replace(/<(s|del|strike)\b[^>]*>([\s\S]*?)<\/\1>/gi, '❌$2')
+      .replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div)>/gi, '\n').replace(/<[^>]+>/g, ''),
+  )).replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
 }
 
 /** Parses the HTML of a t.me/s/<channel> page into posts. Exported for tests. */
@@ -57,13 +60,14 @@ export function parseChannelPage(html: string, channel: string): { posts: RawPos
     const dt = c.match(/<time[^>]*datetime="([^"]+)"/)?.[1];
     const textHtml = c.match(/<div class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)<\/div>/)?.[1] ?? '';
     const photo = c.match(/tgme_widget_message_photo_wrap[^>]*background-image:url\('([^']+)'\)/)?.[1];
+    const forwardedFrom = c.match(/tgme_widget_message_forwarded_from_name"[^>]*href="https?:\/\/t\.me\/([\w]+)/)?.[1];
     if (!dt) continue;
-    posts.push({ channel: dp[1] || channel, id: Number(dp[2]), datetime: new Date(dt).toISOString(), text: htmlToText(textHtml), photo });
+    posts.push({ channel: dp[1] || channel, id: Number(dp[2]), datetime: new Date(dt).toISOString(), text: htmlToText(textHtml), photo, forwardedFrom });
   }
   return { posts, title: title ? decodeEntities(title) : undefined };
 }
 
-async function fetchPage(username: string, before?: number): Promise<string> {
+export async function fetchPage(username: string, before?: number): Promise<string> {
   const url = `https://t.me/s/${encodeURIComponent(username)}${before ? `?before=${before}` : ''}`;
   const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; laptop-deal-finder/0.2)', 'Accept-Language': 'en' } });
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
@@ -72,7 +76,7 @@ async function fetchPage(username: string, before?: number): Promise<string> {
 
 const SOLD_RE = /(\bsold\b|sold\s*out|ተሽጧል|ተሸጧል)/i;
 const PRICE_LINE_RE = /(price|ዋጋ|birr|br\.?|etb|ብር)/i;
-const AMOUNT_RE = /(?<![\d.])(\d{1,3}(?:[,.]\d{3})+|\d{4,7}|\d{2,3}(?:\.\d)?\s*k)(?![\d]|\s*(?:mah|gb|tb|mhz|ghz|rpm|hz|w\b|mp\b|nits))/gi;
+const AMOUNT_RE = /(?<!\d)(?<!\d[.,])(\d{1,3}(?:[,.]\d{3})+|\d{4,7}|\d{2,3}(?:\.\d)?\s*k)(?![\d]|\s*(?:mah|gb|tb|mhz|ghz|rpm|hz|w\b|mp\b|nits))/gi;
 
 function amountsIn(line: string): number[] {
   return [...line.matchAll(AMOUNT_RE)].map((m) => {
@@ -82,7 +86,9 @@ function amountsIn(line: string): number[] {
 }
 
 /** Checks the price against the post text: which line it came from and whether the post names other prices. */
-export function checkPrice(text: string, price: number, loose: boolean): Pick<Verification, 'priceInPost' | 'priceEvidence' | 'priceMethod' | 'otherPrices' | 'status' | 'notes'> {
+export function checkPrice(text: string, price: number, loose: boolean): Pick<Verification, 'priceInPost' | 'priceEvidence' | 'priceMethod' | 'otherPrices' | 'status' | 'notes' | 'struckPrices'> {
+  const { clean, struck } = splitStruckPrices(text);
+  text = clean;
   const lines = text.split('\n').map((l) => l.trim()).filter(Boolean);
   const priceLines = lines.filter((l) => PRICE_LINE_RE.test(l) && amountsIn(l).length);
   const evidence = lines.find((l) => amountsIn(l).includes(price));
@@ -90,17 +96,20 @@ export function checkPrice(text: string, price: number, loose: boolean): Pick<Ve
   const others = all.filter((n) => n !== price);
   const notes: string[] = [];
   let status: Verification['status'] = 'verified';
+  const struckNote = struck.length ? [`The seller crossed out an old price (${struck.map((n) => n.toLocaleString()).join(', ')} ETB); the current price is used.`] : [];
   if (SOLD_RE.test(text)) {
-    return { priceInPost: evidence ? price : null, priceEvidence: evidence?.slice(0, 160), priceMethod: loose ? 'loose' : 'labelled', otherPrices: others.slice(0, 5), status: 'sold', notes: ['The seller marked this post as sold.'] };
+    return { struckPrices: struck.length ? struck : undefined, priceInPost: evidence ? price : null, priceEvidence: evidence?.slice(0, 160), priceMethod: loose ? 'loose' : 'labelled', otherPrices: others.slice(0, 5), status: 'sold', notes: ['The seller marked this post as sold.'] };
   }
+  notes.push(...struckNote);
   if (!evidence) { status = 'price_unclear'; notes.push('Price not found word-for-word in the post.'); }
   if (loose) { status = 'price_unclear'; notes.push('The post has no "price" label; the amount was picked from the text.'); }
   if (others.length) { status = 'price_unclear'; notes.push(`The post names ${others.length} other price(s), so it may list several items or a discount.`); }
-  return { priceInPost: evidence ? price : null, priceEvidence: evidence?.slice(0, 160), priceMethod: loose ? 'loose' : 'labelled', otherPrices: others.slice(0, 5), status, notes };
+  return { struckPrices: struck.length ? struck : undefined, priceInPost: evidence ? price : null, priceEvidence: evidence?.slice(0, 160), priceMethod: loose ? 'loose' : 'labelled', otherPrices: others.slice(0, 5), status, notes };
 }
 
 /** Fallback price finder for shop posts that write just "38,500" or "Price 38.5k". */
 function findLoosePrice(text: string): number | undefined {
+  text = splitStruckPrices(text).clean;
   const cands = [...text.matchAll(/(?<![\d.])(\d{2,3}[,.]\d{3}|\d{2,3}(?:\.\d)?\s*k)(?![\d]|\s*(?:mah|gb|tb|mhz|ghz|rpm|hz|w\b))/gi)]
     .map((m) => {
       const raw = m[1].toLowerCase().replace(/\s/g, '');
@@ -169,11 +178,13 @@ async function recheckPost(l: Listing, fetchedAt: string): Promise<Listing> {
     const text = htmlToText(textHtml);
     const now = localParseListing(text).fields.priceEtb ?? findLoosePrice(text);
     const pc = checkPrice(text, now ?? l.priceEtb, !localParseListing(text).fields.priceEtb);
-    const changed = now != null && now !== l.priceEtb;
+    const changed = now != null && now !== l.priceEtb && !(pc.struckPrices ?? []).includes(l.priceEtb);
+    const corrected = now != null && now !== l.priceEtb && !changed;
     return {
       ...l,
       priceEtb: now ?? l.priceEtb,
       lastChecked: fetchedAt,
+      ...(corrected ? { priceHistory: [{ at: l.addedAt, priceEtb: now! }] } : {}),
       ...(changed ? { priceHistory: [...(l.priceHistory ?? [{ at: l.addedAt, priceEtb: l.priceEtb }]), { at: fetchedAt, priceEtb: now! }].slice(-20) } : {}),
       verification: {
         ...pc, checkedAt: fetchedAt, linkOk: true,
@@ -250,8 +261,15 @@ async function main() {
   const cutoff = Date.now() - (cfg.maxAgeDays ?? 10) * 86400_000;
   const fetchedAt = new Date().toISOString();
   const apiKey = process.env.GEMINI_API_KEY || process.env.API_KEY || '';
-  const sources: { channel: string; ok: boolean; posts: number; listings: number; skippedNoPrice?: number; error?: string }[] = [];
+  const sources: { channel: string; ok: boolean; posts: number; listings: number; skippedNoPrice?: number; error?: string; discovered?: boolean }[] = [];
   const listings: Listing[] = [];
+
+  // Shops found by the daily discovery job (scripts/discover-channels.ts) are read too.
+  try {
+    const disc = JSON.parse(readFileSync(resolve(here, 'discovered-channels.json'), 'utf8')) as { added?: ChannelCfg[] };
+    const known = new Set(cfg.channels.map((c) => c.username.toLowerCase()));
+    for (const c of disc.added ?? []) if (!known.has(c.username.toLowerCase())) cfg.channels.push({ ...c, discovered: true });
+  } catch { /* no discovered shops yet */ }
 
   for (const ch of cfg.channels) {
     try {
@@ -269,11 +287,13 @@ async function main() {
         before = minId;
         await new Promise((r) => setTimeout(r, 800));
       }
-      const fresh = posts.filter((p) => +new Date(p.datetime) >= cutoff);
+      // A post forwarded from another shop we already read is the same offer: keep only the original.
+      const readSet = new Set(cfg.channels.map((c) => c.username.toLowerCase()));
+      const fresh = posts.filter((p) => +new Date(p.datetime) >= cutoff && !(p.forwardedFrom && p.forwardedFrom.toLowerCase() !== ch.username.toLowerCase() && readSet.has(p.forwardedFrom.toLowerCase())));
       const ls = fresh.map((p) => postToListing(p, ch, title, fetchedAt)).filter((x): x is Listing => !!x);
       const laptopPosts = fresh.filter((p) => LAPTOP_RE.test(p.text) && !NOT_LAPTOP_RE.test(p.text)).length;
       listings.push(...ls);
-      sources.push({ channel: ch.username, ok: true, posts: fresh.length, listings: ls.length, skippedNoPrice: laptopPosts - ls.length });
+      sources.push({ channel: ch.username, ok: true, posts: fresh.length, listings: ls.length, skippedNoPrice: laptopPosts - ls.length, ...(ch.discovered ? { discovered: true } : {}) });
       console.log(`@${ch.username}: ${fresh.length} posts in window, ${ls.length} laptop listings, ${laptopPosts - ls.length} laptop posts without a price skipped`);
     } catch (e) {
       sources.push({ channel: ch.username, ok: false, posts: 0, listings: 0, error: (e as Error).message });
@@ -300,7 +320,11 @@ async function main() {
       final = final.map((l) => {
         const p = prevById.get(l.id);
         if (!p) return { ...l, priceHistory: [{ at: fetchedAt, priceEtb: l.priceEtb }] };
-        const hist = [...(p.priceHistory ?? [{ at: p.addedAt, priceEtb: p.priceEtb }])];
+        let hist = [...(p.priceHistory ?? [{ at: p.addedAt, priceEtb: p.priceEtb }])];
+        // If the old reading was a price the seller had crossed out, it was our misreading: reset, don't log a drop.
+        if (l.verification?.struckPrices?.includes(hist[hist.length - 1].priceEtb)) {
+          hist = [{ at: p.addedAt, priceEtb: l.priceEtb }];
+        }
         if (hist[hist.length - 1].priceEtb !== l.priceEtb) {
           if (l.priceEtb < hist[hist.length - 1].priceEtb) drops++;
           hist.push({ at: fetchedAt, priceEtb: l.priceEtb });

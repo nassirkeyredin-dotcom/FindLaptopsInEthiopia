@@ -47,10 +47,10 @@ export default function Sellers() {
               <option value="">All tags</option>{TRUST_TAGS.map((t) => <option key={t}>{t}</option>)}
             </select>
           </div>
-          <ul className="max-h-[60vh] space-y-1 overflow-y-auto">
+          <ul className="space-y-1 lg:max-h-[calc(100vh-15rem)] lg:overflow-y-auto">
             {sellers.map(({ s, listings }) => (
               <li key={s.id}>
-                <button onClick={() => setSel(s.id)} className={cx('flex w-full items-center gap-2 rounded-lg p-2 text-left', sel === s.id ? 'bg-blue-50 ring-1 ring-royal/30' : 'hover:bg-slate-50')}>
+                <button onClick={() => setSel(s.id)} className={cx('flex w-full items-center gap-2 rounded-lg p-2 text-left', sel === s.id ? 'bg-surface ring-1 ring-slate-300' : 'hover:bg-slate-50')}>
                   <Avatar name={s.name} />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm font-medium">{s.name}</div>
@@ -75,9 +75,10 @@ export default function Sellers() {
               <div className="grid gap-3 sm:grid-cols-3">
                 <div><label className="label">Trust tag</label>
                   <select className="input" value={cur.trust} onChange={(e) => upsertSeller({
-                    ...cur, trust: e.target.value as TrustTag,
+                    ...cur, trust: e.target.value as TrustTag, autoTrust: false,
                     history: [{ date: new Date().toISOString(), text: `Trust changed from ${cur.trust} to ${e.target.value}.` }, ...cur.history],
-                  })}>{TRUST_TAGS.map((t) => <option key={t}>{t}</option>)}</select></div>
+                  })}>{TRUST_TAGS.map((t) => <option key={t}>{t}</option>)}</select>
+                  {cur.autoTrust && <p className="mt-1 text-[11px] text-slate-500">Set automatically: shops with 8+ recent posts are “Regular”. Pick a tag to set your own.</p>}</div>
                 <div><label className="label">Platform</label>
                   <select className="input" value={cur.platform} onChange={(e) => upsertSeller({ ...cur, platform: e.target.value as Platform })}>{PLATFORMS.map((t) => <option key={t}>{t}</option>)}</select></div>
                 <div><label className="label">Phone / handle</label>

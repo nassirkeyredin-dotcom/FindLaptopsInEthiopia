@@ -259,11 +259,13 @@ export default function Sources() {
                   <a key={src.channel} href={`https://t.me/s/${src.channel}`} target="_blank" rel="noopener noreferrer"
                     className={cx('chip', src.ok ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-rose-300 bg-rose-50 text-rose-800')}
                     title={src.error ?? `${src.posts} recent posts checked`}>
-                    @{src.channel}: {src.ok ? `${src.listings} listings` : 'failed'}
+                    {src.discovered && <span className="mr-1 font-bold" title="Found automatically by the daily shop search">★</span>}
+                    @{src.channel}: {src.ok ? `${src.listings} listings${src.skippedNoPrice ? `, ${src.skippedNoPrice} without a price` : ''}` : 'failed'}
                   </a>
                 ))}
               </div>
             )}
+            <div className="mt-2 text-xs text-slate-500">★ = found automatically. Once a day the scan follows links, @mentions and forwarded posts in the known shops' channels and adds new public channels that have at least 3 priced laptop posts in the last 30 days and are clearly in Ethiopia. Shops that no known channel ever links to, private groups, and shops only on TikTok or Facebook are not found; send their link and they can be added.</div>
             <div className="mt-2 text-xs text-slate-500">Items marked LIVE existed when the fetcher read them. They may have sold since, so confirm with the seller. Jiji, Engocha and Facebook can't be read automatically (bot checks or logins); use Quick Paste with the ad link.</div>
           </>
         ) : (

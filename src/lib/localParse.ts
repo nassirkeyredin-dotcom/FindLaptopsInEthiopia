@@ -24,25 +24,63 @@ function findBrand(t: string): string | undefined {
   return undefined;
 }
 
+/**
+ * Shop posts often use decorative text: 𝐁𝐨𝐥𝐝 letters, keycap digits (2️⃣5️⃣), 🔤 as a thousands
+ * separator ("4️⃣4️⃣🔤0️⃣0️⃣0️⃣" = 44,000). Turn that into plain text before reading it.
+ */
+export function normalizePostText(text: string): string {
+  return text
+    .normalize('NFKC')
+    .replace(/\u00a0/g, ' ')
+    .replace(/([0-9])\uFE0F?\u20E3/g, '$1')
+    .replace(/(\d)\s*🔤\s*(?=\d{3}\b)/gu, '$1,')
+    .replace(/(\d),\s+(\d{3})\b/g, '$1,$2')
+    .replace(/➖/g, '-');
+}
+
 /** Parses an ETB amount like "28,500 birr", "28.5k", "ብር 28000", "price: 28000". */
-export function parsePriceEtb(t: string): number | undefined {
+const AMOUNT = String.raw`(\d{1,3}(?:[,.\s]\d{3})+|\d{4,7}|\d{1,3}(?:\.\d)?\s*k)`;
+const STRUCK_RE = new RegExp(String.raw`[❌✖✗]\uFE0F?\s*(?:(?:price|ዋጋ|birr|br\.?|etb|ብር)[\s.:\-=]*)?` + AMOUNT + String.raw`(?:\s*(?:birr|br\.?|etb|ብር))?`, 'gi');
+const toNum = (raw: string) => {
+  const r = raw.replace(/[,\s]/g, '').toLowerCase();
+  const n = r.endsWith('k') ? parseFloat(r) * 1000 : parseInt(r.replace(/\./g, ''), 10);
+  return Math.round(n);
+};
+
+/**
+ * Some shops show a discount as "❌145,000 ✅135,000" (or strike the old price through).
+ * Returns the text with crossed-out amounts removed, plus those old amounts.
+ */
+export function splitStruckPrices(text: string): { clean: string; struck: number[] } {
+  const struck: number[] = [];
+  const clean = normalizePostText(text).replace(STRUCK_RE, (_m, amt: string) => {
+    const n = toNum(amt);
+    if (n >= 3000 && n <= 1500000) struck.push(n);
+    return ' ';
+  });
+  return { clean, struck };
+}
+
+export function parsePriceEtb(text: string): number | undefined {
+  const t = splitStruckPrices(text).clean;
   const patterns = [
-    /(?:price|ዋጋ|birr|br\.?|etb|ብር)[\s.:\-=]*(\d{1,3}(?:[,\s]\d{3})+|\d{4,6}|\d{1,3}(?:\.\d)?\s*k)\b/i,
-    /(\d{1,3}(?:[,\s]\d{3})+|\d{4,6}|\d{1,3}(?:\.\d)?\s*k)\s*(?:birr|br\.?|etb|ብር)/i,
+    new RegExp(String.raw`[✅✔☑]\uFE0F?\s*(?:(?:price|ዋጋ|birr|br\.?|etb|ብር)[\s.:\-=]*)?` + AMOUNT, 'i'),
+    new RegExp(String.raw`[💰💵]\uFE0F?\s*(?:(?:price|ዋጋ)[\s.:\-=]*)?` + AMOUNT, 'iu'),
+    new RegExp(String.raw`(?:price|ዋጋ|birr|br\.?|etb|ብር)[\s.:\-=]*` + AMOUNT + String.raw`(?![\d])`, 'i'),
+    new RegExp(AMOUNT + String.raw`\s*(?:birr|br\.?|etb|ብር)`, 'i'),
   ];
   for (const p of patterns) {
     const m = t.match(p);
     if (m) {
-      const raw = m[1].replace(/[,\s]/g, '').toLowerCase();
-      const n = raw.endsWith('k') ? parseFloat(raw) * 1000 : parseInt(raw, 10);
-      if (n >= 3000 && n <= 1500000) return Math.round(n);
+      const n = toNum(m[1]);
+      if (n >= 3000 && n <= 1500000) return n;
     }
   }
   return undefined;
 }
 
 export function localParseListing(text: string): ParsedListing {
-  const t = text.replace(/\u00a0/g, ' ');
+  const t = normalizePostText(text);
   const estimated: string[] = [];
   const warnings: string[] = [];
   const f: Partial<Listing> = {};
@@ -51,8 +89,16 @@ export function localParseListing(text: string): ParsedListing {
   if (!f.brand) { f.brand = 'Unknown'; estimated.push('brand'); }
 
   const modelMatch = t.match(/\b(ThinkPad\s+[A-Z]\d{1,3}[a-z]?(?:\s+Gen\s*\d)?|ThinkBook\s*\d*|EliteBook\s+\d{3,4}\s*G\d+|ProBook\s+\d{3,4}\s*G\d+|ZBook\s+\w+(?:\s+\d{2})?(?:\s+inch)?(?:\s+G\d+)?|OmniBook\s+\w+(?:\s+\w+)?|Victus\s*\d*|Omen\s*\d*|Envy\s*\w*|Spectre\s*\w*|Latitude\s+[E]?\d{4}|Precision\s+\d{4}|Inspiron\s+\d{4}|Vostro\s+\d{4}|XPS\s+\d{2}|Pavilion\s*\d{0,2}|MacBook\s+(?:Air|Pro)(?:\s+\d{2}["”]?)?(?:\s+\(?M\d\w*\)?)?(?:\s+\d{4})?|VivoBook\s*\d*|ZenBook\s*\d*|ROG\s+\w+|TUF\s+\w+(?:\s+\w\d+)?|Aspire\s*\d*|Nitro\s*\d*|Predator\s*\w*|IdeaPad\s*\w*|Legion\s*\w*|Yoga\s*\w*|Surface\s+\w+(?:\s+\d)?)/i);
+  // Family names without a number ("Hp elitebook", "Dell latitude", "Lenovo x390"), common misspellings included.
+  const family = modelMatch ? null : t.match(/\b(Eli?te?bo?o?k(?:\s+(?:folio|x360|\d{3,4}\s*G\d+|G\d+))?|Pro\s?book(?:\s+G\d+)?|ThinkPad(?:\s+(?:X1\s+\w+|[TLEXP]\d{1,3}\w?))?|X1\s+(?:Carbon|Yoga)|\bX\d{3}\b|\bT\d{3}[a-z]?\b|Latitude(?:\s+\d\w*)?|Precision|Inspiron|Vostro|Victo?us|Chromebook|Portege|Port[ée]g[ée]|Satellite|Tecra|Stream|15s|Vector\s*\d*|Katana\s*\d*|Thin\s*\d+|Tracer\s*\w*|Notebook\s*(?:Stream)?(?:\s*\d{3}[\s-]*G\d+)?)\b/i);
   if (modelMatch) f.model = modelMatch[1].replace(/\s+/g, ' ').trim();
-  else { f.model = 'Unknown model'; estimated.push('model'); }
+  else if (family) {
+    f.model = family[1].replace(/\s+/g, ' ').trim()
+      .replace(/^eli?te?bo?o?k/i, 'EliteBook').replace(/^pro\s?book/i, 'ProBook').replace(/^victo?us/i, 'Victus')
+      .replace(/^(\w)(\w*)/, (_m, a: string, b: string) => (b === b.toUpperCase() && b.length > 2 ? a.toUpperCase() + b.toLowerCase() : a.toUpperCase() + b))
+      .replace(/\bg(\d+)\b/gi, 'G$1').replace(/^notebook\s*stream/i, 'Stream');
+    estimated.push('model');
+  } else { f.model = 'Unknown model'; estimated.push('model'); }
 
   const cpu = t.match(/\b(core\s*)?(i[3579])[\s\-]*(\d{4,5}[a-z]{0,2})?\b/i);
   const ryzen = t.match(/\bryzen\s*([3579])(?:\s*pro)?\s*(\d{4}[a-z]{0,2})?/i);
@@ -95,7 +141,9 @@ export function localParseListing(text: string): ParsedListing {
     const n = parseInt(st[1], 10);
     f.storageGb = /^t/i.test(st[2]) ? n * 1000 : n;
     const kind = (st[3] || '').toLowerCase();
-    f.storageType = (kind === 'hdd' ? 'HDD' : kind === 'emmc' ? 'eMMC' : kind ? 'SSD' : /hdd/i.test(t) ? 'HDD' : 'SSD') as StorageType;
+    // No type given: 320/500/750 GB and 1-2 TB without "SSD" anywhere are almost always hard drives.
+    const hddSize = [320, 500, 750, 1000, 2000].includes(f.storageGb);
+    f.storageType = (kind === 'hdd' ? 'HDD' : kind === 'emmc' ? 'eMMC' : kind ? 'SSD' : /hdd|hard\s*dis[ck]/i.test(t) ? 'HDD' : /ssd|nvme|m\.2/i.test(t) ? 'SSD' : hddSize ? 'HDD' : 'SSD') as StorageType;
     if (!st[3] && !/ssd|hdd/i.test(t)) estimated.push('storageType');
   } else {
     f.storageGb = 256;

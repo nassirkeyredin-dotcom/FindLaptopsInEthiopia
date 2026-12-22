@@ -9,6 +9,7 @@ import { etb, etbShort, median, relTime } from '../lib/format';
 import { budgetRange } from '../lib/defaults';
 import { Kpi, ScoreBadge, SourceBadge, FreshBadge, LaptopImage, VerifyBadge, cx } from '../components/ui';
 import { FairPrice } from '../components/FairPrice';
+import { ScanPanel } from '../components/ScanPanel';
 
 export function dailyTrend(items: Scored[], days = 14, now = Date.now()) {
   const out: { day: string; median: number | null; min: number | null; count: number }[] = [];
@@ -167,13 +168,14 @@ export default function Dashboard() {
 
   return (
     <div className="stagger space-y-10 sm:space-y-14">
-      <header>
-        <div className="kicker">{greeting()} · your Addis laptop brief</div>
+      <ScanPanel />
+      <header className="!mt-6 sm:!mt-8">
+        <div className="kicker">{greeting()} · your Addis Ababa laptop brief</div>
         <h1 className="mt-2 max-w-4xl font-display text-[40px] font-semibold leading-[1.02] tracking-[-0.02em] text-slate-900 sm:text-6xl lg:text-7xl">
           {headline}
         </h1>
         <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-slate-600 sm:text-base">
-          {state.settings.addisOnly ? 'Addis Ababa only. ' : 'All cities. '}
+          {state.settings.addisOnly ? 'Laptop shops in Addis Ababa only. ' : 'Laptop shops in all cities. '}
           Scores compare each post with {market.length} unsold posts from the last 30 days.
           {scoped.length === 0 && fw > 0 && <> Switch to <button className="link-u font-medium text-slate-900" onClick={() => ui.go('discover')}>24h or All</button> at the top to look further back.</>}
         </p>

@@ -151,7 +151,7 @@ interface StoreApi {
   exportFile: (name: string, content: string, mime?: string) => void;
   closeDialog: () => void;
   liveFeed: LiveFeedStatus;
-  loadLiveFeed: (opts?: { quiet?: boolean }) => Promise<void>;
+  loadLiveFeed: (opts?: { quiet?: boolean }) => Promise<number | null>;
   loadDemo: () => void;
 }
 
@@ -191,17 +191,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setLiveFeed((f) => ({ ...f, url, state: 'loading' }));
     try {
       const res = await fetch(url, { cache: 'no-store' });
-      if (res.status === 404) { setLiveFeed({ url, state: 'missing', error: 'No live listings file found yet. The scheduled fetcher has not run for this copy of the app.' }); return; }
+      if (res.status === 404) { setLiveFeed({ url, state: 'missing', error: 'No live listings file found yet. The scheduled fetcher has not run for this copy of the app.' }); return null; }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json() as { generatedAt?: string; sources?: LiveFeedStatus['sources']; listings?: Listing[] };
+      const data = await res.json() as { generatedAt?: string; sources?: LiveFeedStatus['sources']; listings?: Listing[]; verification?: Record<string, number> };
+      let addedCount = 0;
       const incoming = (Array.isArray(data.listings) ? data.listings : [])
         .filter((l) => l && typeof l.id === 'string' && typeof l.priceEtb === 'number' && l.priceEtb > 0 && l.postUrl);
       setState((s) => {
         const byId = new Map(s.listings.map((l) => [l.id, l]));
-        const sellers = [...s.sellers];
+        // Shops that post often are tagged "Regular Seller"; a tag you set yourself is never changed.
+        const postsBy = new Map<string, number>();
+        for (const l of incoming) postsBy.set(l.sellerId, (postsBy.get(l.sellerId) ?? 0) + 1);
+        const autoTag = (id: string) => ((postsBy.get(id) ?? 0) >= 8 ? 'Regular Seller' : 'New Seller') as Seller['trust'];
+        const sellers = s.sellers.map((x) => (x.autoTrust !== false && x.notes === 'Telegram channel read by the live fetcher.' && (x.trust === 'New Seller' || x.trust === 'Regular Seller') && postsBy.has(x.id)
+          ? { ...x, trust: autoTag(x.id), autoTrust: true } : x));
         for (const l of incoming) {
           if (!sellers.some((x) => x.id === l.sellerId)) {
-            sellers.push({ id: l.sellerId, name: l.sellerName, platform: l.platform, trust: 'New Seller', notes: 'Telegram channel read by the live fetcher.', history: [{ date: new Date().toISOString(), text: 'First seen in live feed.' }] });
+            sellers.push({ id: l.sellerId, name: l.sellerName, platform: l.platform, trust: autoTag(l.sellerId), autoTrust: true, notes: 'Telegram channel read by the live fetcher.', history: [{ date: new Date().toISOString(), text: 'First seen in live feed.' }] });
           }
         }
         const merged = incoming.map((l) => {
@@ -209,24 +215,29 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           if (!old) return l;
           // Keep what the user did with it.
           let priceHistory = l.priceHistory ?? old.priceHistory;
-          if (old.priceEtb !== l.priceEtb && !(priceHistory ?? []).some((p) => p.priceEtb === old.priceEtb)) {
+          const misread = l.verification?.struckPrices?.includes(old.priceEtb); // old value was a crossed-out price
+          if (misread) priceHistory = l.priceHistory?.filter((p) => !l.verification!.struckPrices!.includes(p.priceEtb));
+          else if (old.priceEtb !== l.priceEtb && !(priceHistory ?? []).some((p) => p.priceEtb === old.priceEtb)) {
             priceHistory = [{ at: old.addedAt, priceEtb: old.priceEtb }, ...(priceHistory ?? [{ at: new Date().toISOString(), priceEtb: l.priceEtb }])];
           }
           return { ...l, priceHistory, saved: old.saved, stage: old.stage, notes: old.notes, expectedResaleEtb: old.expectedResaleEtb ?? l.expectedResaleEtb, sourceType: old.sourceType === 'LIVE_VERIFIED' ? l.sourceType : old.sourceType };
         });
         const incomingIds = new Set(incoming.map((l) => l.id));
         const added = merged.filter((l) => !byId.has(l.id));
+        addedCount = added.length;
         return {
           ...s,
           sellers,
           listings: [...added, ...s.listings.map((l) => (incomingIds.has(l.id) ? merged.find((m) => m.id === l.id)! : l))],
         };
       });
-      setLiveFeed({ url, state: 'ok', generatedAt: data.generatedAt, loadedAt: new Date().toISOString(), count: incoming.length, sources: data.sources });
-      if (!opts?.quiet) toast(`Live feed loaded: ${incoming.length} listings`, 'success');
+      setLiveFeed({ url, state: 'ok', generatedAt: data.generatedAt, loadedAt: new Date().toISOString(), count: incoming.length, sources: data.sources, verification: data.verification, lastAdded: addedCount });
+      if (!opts?.quiet) toast(addedCount ? `${addedCount} new post${addedCount === 1 ? '' : 's'} added` : 'Up to date: no new posts since your last check', 'success');
+      return addedCount;
     } catch (e) {
       setLiveFeed({ url, state: 'error', error: (e as Error).message });
       if (!opts?.quiet) toast(`Could not load live feed: ${(e as Error).message}`, 'error');
+      return null;
     }
   }, [toast]);
 

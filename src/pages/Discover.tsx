@@ -5,7 +5,7 @@ import { Filter, RotateCcw, Sparkles, X } from 'lucide-react';
 import { useStore } from '../lib/store';
 import { useScored } from '../lib/hooks';
 import { applyFilters, groupDuplicates } from '../lib/scoring';
-import { aiNlToFilters, hasGemini } from '../lib/gemini';
+import { aiNlToFilters } from '../lib/gemini';
 import { localNlToFilters, KNOWN_BRANDS } from '../lib/localParse';
 import { budgetRange } from '../lib/defaults';
 import { CONDITIONS, PLATFORMS, SOURCE_TYPES, SUB_CITIES, type Filters } from '../types';
@@ -77,24 +77,24 @@ export default function Discover() {
   return (
     <>
       <PageTabs tabs={[{ id: 'discover', label: 'All laptops' }, { id: 'best', label: 'Best deals' }]} active="discover" onPick={(id) => ui.go(id as Page)} />
-      <PageHeader title="Find laptops" subtitle={`${results.length} matching listings${f.groupDuplicates ? `, ${groups.length} after grouping duplicates` : ''}.`} />
+      <PageHeader title="Find laptops" subtitle={`${f.groupDuplicates ? groups.length : results.length} laptop${(f.groupDuplicates ? groups.length : results.length) === 1 ? '' : 's'} match. Use the 12h / 24h / All switch at the top to look further back.`} />
 
-      <div className="card mb-4 p-3">
+      <div className="mb-4">
         <div className="flex flex-col gap-2 sm:flex-row">
           <div className="relative flex-1">
-            <Sparkles className="absolute left-3 top-2.5 h-4 w-4 text-violet-500" />
+            <Sparkles className="absolute left-3 top-2.5 h-4 w-4 text-royal" />
             <input className="input pl-9" value={nl} onChange={(e) => setNl(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && runNl()}
-              placeholder='Ask in plain words: "fresh ThinkPad 16GB under 30k in Bole"' />
+              placeholder='Describe it: "ThinkPad 16GB under 60k in Bole"' />
           </div>
           <button className="btn btn-primary" onClick={runNl} disabled={busy}>{busy ? 'Thinking…' : 'Search'}</button>
         </div>
         <div className="mt-1.5 text-[11px] text-slate-500">
-          {nlNote ?? (hasGemini(state.settings) ? 'Uses Gemini to turn your sentence into filters.' : 'No Gemini key: a local keyword parser turns your sentence into filters.')}
+          {nlNote ?? 'Type what you want in your own words and press Search: it fills in the filters below for you.'}
         </div>
       </div>
 
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <input className="input w-full sm:max-w-xs" placeholder="Keyword search…" value={f.text} onChange={(e) => set({ text: e.target.value })} />
+        <input className="input w-full sm:max-w-xs" placeholder="Filter by a word in the title…" value={f.text} onChange={(e) => set({ text: e.target.value })} />
         <select className="input min-w-0 grow basis-[40%] sm:w-auto sm:grow-0 sm:basis-auto" value={f.sort} onChange={(e) => set({ sort: e.target.value as Filters['sort'] })}>
           <option value="score">Sort: Deal score</option>
           <option value="priceAsc">Sort: Price (low → high)</option>
@@ -110,7 +110,7 @@ export default function Discover() {
           <option value="3d">Last 3 days</option>
           <option value="7d">Last 7 days</option>
         </select>
-        <Toggle checked={f.groupDuplicates} onChange={(v) => set({ groupDuplicates: v })} label="Group duplicates" />
+        <Toggle checked={f.groupDuplicates} onChange={(v) => set({ groupDuplicates: v })} label="Hide repeat posts" />
         <Toggle checked={!!f.verifiedOnly} onChange={(v) => set({ verifiedOnly: v })} label="Price checked only" />
         <button className="btn btn-ghost" onClick={() => setShowFilters((s) => !s)}><Filter className="h-4 w-4" /> Filters{activeCount ? ` (${activeCount})` : ''}</button>
         {activeCount > 0 && <button className="btn btn-ghost" onClick={() => { set(DEFAULT_FILTERS); setNlNote(null); }}><RotateCcw className="h-4 w-4" /> Reset</button>}

@@ -72,8 +72,8 @@ export function ListingCard({ s, dupes = 0 }: { s: Scored; dupes?: number }) {
               <ExternalLink className="h-3.5 w-3.5" /> No post link
             </span>
           )}
-          <button className="btn btn-secondary btn-sm" onClick={() => ui.openUpdateLink(l.id)}>
-            <Link2 className="h-3.5 w-3.5" /> Update link
+          <button className="btn btn-ghost btn-sm" title="Update link (if the post moved)" aria-label="Update link" onClick={() => ui.openUpdateLink(l.id)}>
+            <Link2 className="h-3.5 w-3.5" />
           </button>
           {l.postUrl && (
             <button

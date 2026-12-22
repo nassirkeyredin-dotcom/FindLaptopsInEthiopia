@@ -1,0 +1,178 @@
+{
+ "added": [
+  {
+   "username": "sebacomputer3",
+   "name": "SEBA COMPUTER",
+   "city": "Addis Ababa",
+   "subCity": null,
+   "foundVia": "forwarded post on @Seba_Laptop",
+   "firstSeen": "2026-12-22T07:56:25.086Z",
+   "laptopPosts": 3
+  },
+  {
+   "username": "Phoenixstore222",
+   "name": "Phoenix store 2",
+   "city": "Addis Ababa",
+   "subCity": null,
+   "foundVia": "forwarded post on @phoenixstore00",
+   "firstSeen": "2026-12-22T07:56:25.086Z",
+   "laptopPosts": 5
+  },
+  {
+   "username": "welllaptop",
+   "name": "WELL COMPUTER™",
+   "city": "Addis Ababa",
+   "subCity": null,
+   "foundVia": "forwarded post on @welllaptops",
+   "firstSeen": "2026-12-22T07:56:25.086Z",
+   "laptopPosts": 3
+  },
+  {
+   "username": "httpsabcomputer16",
+   "name": "MAC computers",
+   "city": "Addis Ababa",
+   "subCity": null,
+   "foundVia": "web search",
+   "firstSeen": "2026-12-22T07:57:12.819Z",
+   "laptopPosts": 3
+  }
+ ],
+ "rejected": [
+  {
+   "username": "dagilap",
+   "reason": "not a public channel with a post preview",
+   "checkedAt": "2026-12-22T07:56:25.086Z"
+  },
+  {
+   "username": "idesirecomputerbole",
+   "reason": "not a public channel with a post preview",
+   "checkedAt": "2026-12-22T07:56:25.086Z"
+  },
+  {
+   "username": "duma_store",
+   "reason": "not a public channel with a post preview",
+   "checkedAt": "2026-12-22T07:56:25.086Z"
+  },
+  {
+   "username": "s1bhat",
+   "reason": "not a public channel with a post preview",
+   "checkedAt": "2026-12-22T07:56:25.086Z"
+  },
+  {
+   "username": "bekigaming",
+   "reason": "not a public channel with a post preview",
+   "checkedAt": "2026-12-22T07:56:25.086Z"
+  },
+  {
+   "username": "fitihdegu",
+   "reason": "not a public channel with a post preview",
+   "checkedAt": "2026-12-22T07:56:25.086Z"
+  },
+  {
+   "username": "barkume",
+   "reason": "not a public channel with a post preview",
+   "checkedAt": "2026-12-22T07:56:25.086Z"
+  },
+  {
+   "username": "johnseifu",
+   "reason": "not a public channel with a post preview",
+   "checkedAt": "2026-12-22T07:56:25.086Z"
+  },
+  {
+   "username": "johncomputer",
+   "reason": "not a public channel with a post preview",
+   "checkedAt": "2026-12-22T07:56:25.086Z"
+  },
+  {
+   "username": "abenimoaze1",
+   "reason": "not a public channel with a post preview",
+   "checkedAt": "2026-12-22T07:56:25.086Z"
+  },
+  {
+   "username": "naolamoaze4",
+   "reason": "not a public channel with a post preview",
+   "checkedAt": "2026-12-22T07:56:25.086Z"
+  },
+  {
+   "username": "amen_computer",
+   "reason": "only 0 priced laptop posts in 30 days",
+   "checkedAt": "2026-12-22T07:56:25.086Z"
+  },
+  {
+   "username": "eyosiii",
+   "reason": "not a public channel with a post preview",
+   "checkedAt": "2026-12-22T07:56:25.086Z"
+  },
+  {
+   "username": "natyendex",
+   "reason": "not a public channel with a post preview",
+   "checkedAt": "2026-12-22T07:56:25.086Z"
+  },
+  {
+   "username": "natcrea",
+   "reason": "not a public channel with a post preview",
+   "checkedAt": "2026-12-22T07:56:25.086Z"
+  },
+  {
+   "username": "cr7_well",
+   "reason": "not a public channel with a post preview",
+   "checkedAt": "2026-12-22T07:56:25.086Z"
+  },
+  {
+   "username": "adi379",
+   "reason": "not a public channel with a post preview",
+   "checkedAt": "2026-12-22T07:56:25.086Z"
+  },
+  {
+   "username": "abelwm",
+   "reason": "not a public channel with a post preview",
+   "checkedAt": "2026-12-22T07:56:25.086Z"
+  },
+  {
+   "username": "amanovic",
+   "reason": "not a public channel with a post preview",
+   "checkedAt": "2026-12-22T07:56:25.086Z"
+  },
+  {
+   "username": "anteneh_tech",
+   "reason": "not a public channel with a post preview",
+   "checkedAt": "2026-12-22T07:56:25.086Z"
+  },
+  {
+   "username": "shegermarkeplace",
+   "reason": "not a public channel with a post preview",
+   "checkedAt": "2026-12-22T07:56:25.086Z"
+  },
+  {
+   "username": "bkcomputers",
+   "reason": "only 0 priced laptop posts in 30 days",
+   "checkedAt": "2026-12-22T07:57:12.819Z"
+  },
+  {
+   "username": "jscomputersol",
+   "reason": "only 0 priced laptop posts in 30 days",
+   "checkedAt": "2026-12-22T07:57:12.819Z"
+  },
+  {
+   "username": "wapcomputer",
+   "reason": "only 0 priced laptop posts in 30 days",
+   "checkedAt": "2026-12-22T07:57:12.819Z"
+  },
+  {
+   "username": "amen_computer",
+   "reason": "only 0 priced laptop posts in 30 days",
+   "checkedAt": "2026-12-22T07:57:12.819Z"
+  },
+  {
+   "username": "addismobile",
+   "reason": "only 0 priced laptop posts in 30 days",
+   "checkedAt": "2026-12-22T07:57:12.819Z"
+  },
+  {
+   "username": "techinethio",
+   "reason": "only 0 priced laptop posts in 30 days",
+   "checkedAt": "2026-12-22T07:57:12.819Z"
+  }
+ ],
+ "checkedAt": "2026-12-22T07:57:12.819Z"
+}

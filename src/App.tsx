@@ -216,7 +216,8 @@ export default function App() {
           <header className="sticky top-0 z-20 border-b border-slate-200 bg-paper/85 backdrop-blur-md">
             <div className="mx-auto flex h-14 max-w-[1320px] items-center gap-2 px-4 sm:h-16 sm:gap-4 sm:px-8">
               <button className="btn btn-ghost -ml-2 hidden sm:inline-flex lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open menu"><Menu className="h-5 w-5" /></button>
-              <span className="whitespace-nowrap font-display text-[17px] font-semibold tracking-tight text-slate-900 sm:hidden">Laptop <span className="italic text-royal">Deals</span></span>
+              <span className="whitespace-nowrap font-display text-[17px] font-semibold tracking-tight text-slate-900 max-[409px]:hidden sm:hidden">Laptop <span className="italic text-royal">Deals</span></span>
+              <span className="font-display text-xl font-black italic leading-none text-royal min-[410px]:hidden">L</span>
               <div className="kicker hidden sm:block">{today}</div>
               <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
                 <div className="flex items-center rounded-full border border-slate-300 p-0.5 text-xs sm:text-[13px]" role="group" aria-label="Posted within">
@@ -229,8 +230,8 @@ export default function App() {
                 </div>
                 <button type="button" onClick={() => updateSettings({ addisOnly: !state.settings.addisOnly })} aria-pressed={state.settings.addisOnly}
                   title={state.settings.addisOnly ? 'Showing Addis Ababa only. Tap to include other cities.' : 'Showing all cities. Tap for Addis Ababa only.'}
-                  className={cx('rounded-full border px-2.5 py-1 text-xs font-medium transition-colors sm:px-3 sm:text-[13px]', state.settings.addisOnly ? 'border-royal text-royal' : 'border-slate-300 text-slate-500')}>
-                  {state.settings.addisOnly ? 'Addis' : 'All cities'}
+                  className={cx('whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium transition-colors sm:px-3 sm:text-[13px]', state.settings.addisOnly ? 'border-royal text-royal' : 'border-slate-300 text-slate-500')}>
+                  {state.settings.addisOnly ? 'Addis Ababa' : 'All cities'}
                 </button>
                 {compareIds.length > 0 && (
                   <button className="btn btn-secondary btn-sm hidden sm:inline-flex" onClick={() => setCompareOpen(true)}>

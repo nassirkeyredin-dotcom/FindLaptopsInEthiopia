@@ -61,7 +61,7 @@ export default function Profit() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="card space-y-3 p-4">
           {field('purchase', 'Purchase price')}
-          {field('transport', 'Transport', 'Ride / delivery within Addis')}
+          {field('transport', 'Transport', 'Ride / delivery within Addis Ababa')}
           {field('repair', 'Repair', 'Battery, screen, keyboard, etc.')}
           {field('accessories', 'Accessories', 'Charger, bag, mouse')}
           {field('other', 'Other costs', 'Cleaning, OS install, listing fees')}
