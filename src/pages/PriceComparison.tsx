@@ -7,6 +7,7 @@ import { modelStats } from '../lib/scoring';
 import { etb } from '../lib/format';
 import { PageHeader, cx , PageTabs } from '../components/ui';
 import { PLATFORMS } from '../types';
+import { FairPrice } from '../components/FairPrice';
 
 const COLORS = ['#2563eb', '#10b981', '#f59e0b', '#e11d48', '#7c3aed'];
 
@@ -23,7 +24,8 @@ export default function PriceComparison() {
   return (
     <>
       <PageTabs tabs={[{ id: 'compare', label: 'Price table' }, { id: 'analytics', label: 'Charts' }]} active="compare" onPick={(id) => ui.go(id as Page)} />
-      <PageHeader title="Price Comparison" subtitle="Model-level asking prices in ETB from all unsold posts the fetcher has seen in the last 30 days, not just the fresh window (for-parts units excluded). Confidence is based on sample size: High ≥ 8, Medium ≥ 4, Low < 4." />
+      <PageHeader title="Prices" subtitle="Model-level asking prices in ETB from all unsold posts the fetcher has seen in the last 30 days, not just the fresh window (for-parts units excluded). Confidence is based on sample size: High ≥ 8, Medium ≥ 4, Low < 4." />
+      <div className="mb-8 max-w-2xl"><FairPrice market={scoped} compact /></div>
       <div className="card overflow-x-auto">
         <table className="w-full min-w-[760px] text-sm">
           <thead className="bg-slate-50 text-left text-xs text-slate-500">

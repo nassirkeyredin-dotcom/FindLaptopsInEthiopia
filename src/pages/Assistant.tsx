@@ -96,20 +96,20 @@ function Chat() {
           <div className="text-sm text-slate-500">
             Ask about the {scoped.length} listings in scope. Answers only use data in this app and say when something is missing.
             <div className="mt-3 flex flex-wrap gap-2">
-              {suggestions.map((s) => <button key={s} className="chip border-slate-300 bg-white hover:border-royal" onClick={() => ask(s)}>{s}</button>)}
+              {suggestions.map((s) => <button key={s} className="chip border-slate-300 bg-card hover:border-royal" onClick={() => ask(s)}>{s}</button>)}
             </div>
           </div>
         )}
         {msgs.map((m, i) => (
           <div key={i} className={cx('flex gap-2', m.role === 'user' && 'flex-row-reverse')}>
-            <div className={cx('flex h-7 w-7 shrink-0 items-center justify-center rounded-full', m.role === 'user' ? 'bg-royal text-white' : 'bg-navy text-white')}>
+            <div className={cx('flex h-7 w-7 shrink-0 items-center justify-center rounded-full', m.role === 'user' ? 'bg-royal text-on-accent' : 'bg-navy text-on-accent')}>
               {m.role === 'user' ? <User className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
             </div>
-            <div className={cx('max-w-[80%] rounded-xl px-3 py-2 text-sm', m.role === 'user' ? 'bg-royal text-white' : 'bg-slate-100 text-slate-800')}>
+            <div className={cx('max-w-[80%] rounded-xl px-3 py-2 text-sm', m.role === 'user' ? 'bg-royal text-on-accent' : 'bg-slate-100 text-slate-800')}>
               <div className="whitespace-pre-wrap">{m.text}</div>
               {m.refs && m.refs.length > 0 && (
                 <div className="mt-2 flex flex-wrap gap-1">
-                  {m.refs.map((id) => <button key={id} className="rounded bg-white px-2 py-0.5 text-[11px] text-royal ring-1 ring-slate-200" onClick={() => ui.openListing(id)}>Open {id}</button>)}
+                  {m.refs.map((id) => <button key={id} className="rounded bg-card px-2 py-0.5 text-[11px] text-royal ring-1 ring-slate-200" onClick={() => ui.openListing(id)}>Open {id}</button>)}
                 </div>
               )}
               {m.via && <div className="mt-1 text-[10px] opacity-60">{m.via}</div>}
@@ -169,7 +169,7 @@ function Inspector() {
   };
 
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <div className="card space-y-3 p-4">
         <Notice tone="rose"><b>Photos can't verify internal hardware, BIOS locks, or battery health.</b> This only looks for visible wear and damage. Always test the laptop in person.</Notice>
         <label className="flex aspect-video cursor-pointer items-center justify-center overflow-hidden rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 hover:border-royal">
@@ -203,7 +203,7 @@ export default function Assistant() {
   const [tab, setTab] = useState<'chat' | 'inspect'>('chat');
   return (
     <>
-      <PageHeader title="AI Assistant" subtitle={hasGemini(state.settings) ? 'Gemini answers from the listings in this app only.' : 'No Gemini key: answers come from local rules over your listings. Add a key in Settings for free-form answers.'} />
+      <PageHeader title="Ask AI" subtitle={hasGemini(state.settings) ? 'Gemini answers from the listings in this app only.' : 'No Gemini key: answers come from local rules over your listings. Add a key in Settings for free-form answers.'} />
       <div className="mb-4 flex gap-2">
         <button className={cx('btn', tab === 'chat' ? 'btn-primary' : 'btn-secondary')} onClick={() => setTab('chat')}><Bot className="h-4 w-4" /> Buying Q&amp;A</button>
         <button className={cx('btn', tab === 'inspect' ? 'btn-primary' : 'btn-secondary')} onClick={() => setTab('inspect')}><Camera className="h-4 w-4" /> Condition Inspection</button>

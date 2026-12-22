@@ -47,13 +47,13 @@ export default function Analytics() {
   }, [usable, scoped, now]);
 
   if (!usable.length) return (<><PageTabs tabs={[{ id: 'compare', label: 'Price table' }, { id: 'analytics', label: 'Charts' }]} active="analytics" onPick={(id) => ui.go(id as Page)} />
-      <PageHeader title="Price Analytics" /><Empty title="No data to chart yet" /></>);
+      <PageHeader title="Charts" /><Empty title="No data to chart yet" /></>);
   const fmt = (v: unknown) => etb(Number(v));
 
   return (
     <>
-      <PageHeader title="Price Analytics" subtitle={`Based on ${usable.length} unsold listings from the last 30 days, not just the fresh window (for-parts excluded).`} />
-      <div className="grid gap-4 lg:grid-cols-2">
+      <PageHeader title="Charts" subtitle={`Based on ${usable.length} unsold listings from the last 30 days, not just the fresh window (for-parts excluded).`} />
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <ChartCard title="Median price by brand">
           <BarChart data={d.brand}><CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" /><XAxis dataKey="name" tick={{ fontSize: 11 }} /><YAxis tickFormatter={etbShort} tick={{ fontSize: 11 }} width={44} /><Tooltip formatter={fmt} /><Bar dataKey="median" fill="#2563eb" radius={[4, 4, 0, 0]} /></BarChart>
         </ChartCard>

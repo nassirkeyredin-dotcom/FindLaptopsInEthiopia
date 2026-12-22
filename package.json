@@ -11,6 +11,8 @@
     "fetch:live": "tsx scripts/fetch-telegram.ts"
   },
   "dependencies": {
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource-variable/instrument-sans": "^5.3.1",
     "@google/genai": "^3.12.0",
     "lucide-react": "^1.94.0",
     "react": "^19.2.0",

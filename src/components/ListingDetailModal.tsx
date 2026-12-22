@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { BadgeCheck, Calculator, Copy, ExternalLink, Link2, Sparkles, Trash2 } from 'lucide-react';
+import { BadgeCheck, Calculator, Copy, ExternalLink, Link2, Share2, Sparkles, Trash2 } from 'lucide-react';
 import { PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, ResponsiveContainer, Tooltip, Legend } from 'recharts';
 import { useStore } from '../lib/store';
 import { useScored, useUi } from '../lib/hooks';
@@ -95,7 +95,7 @@ export function ListingDetailModal({ listingId, onClose }: { listingId: string |
 
   return (
     <Modal open onClose={onClose} wide="lg" title={<span className="flex items-center gap-2">{l.title}</span>}>
-      <div className="grid gap-5 md:grid-cols-5">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-5">
         <div className="space-y-3 md:col-span-2">
           <LaptopImage src={l.imageUrl} brand={l.brand} className="aspect-[4/3] w-full rounded-lg" />
           <div className="flex flex-wrap gap-1.5"><SourceBadge type={l.sourceType} />{s.fresh && <FreshBadge />}<VerifyBadge v={l.verification} /></div>
@@ -128,17 +128,26 @@ export function ListingDetailModal({ listingId, onClose }: { listingId: string |
           <div className="text-2xl font-bold">{etb(l.priceEtb)}</div>
           <div className="flex flex-wrap gap-2">
             {l.postUrl ? (
-              <a className="btn btn-primary" href={l.postUrl} target="_blank" rel="noopener noreferrer"><ExternalLink className="h-4 w-4" /> Open Post</a>
+              <a className="btn btn-primary" href={l.postUrl} target="_blank" rel="noopener noreferrer"><ExternalLink className="h-4 w-4" /> Open post</a>
             ) : (
               <span className="btn btn-secondary cursor-not-allowed opacity-60"><ExternalLink className="h-4 w-4" /> No post link</span>
             )}
-            <button className="btn btn-secondary" onClick={() => ui.openUpdateLink(l.id)}><Link2 className="h-4 w-4" /> Update Link</button>
+            <button className="btn btn-secondary" onClick={() => ui.openUpdateLink(l.id)}><Link2 className="h-4 w-4" /> Update link</button>
             <button
               className="btn btn-secondary"
               disabled={!l.postUrl}
               onClick={async () => toast((await copyText(l.postUrl!)) ? 'Link copied' : 'Copy failed: long-press the link to copy', 'success')}
             >
-              <Copy className="h-4 w-4" /> Copy Link
+              <Copy className="h-4 w-4" /> Copy link
+            </button>
+            <button className="btn btn-secondary" disabled={!l.postUrl} onClick={async () => {
+              const text = `${l.title}: ${etb(l.priceEtb)} from ${l.sellerName}`;
+              try {
+                if (navigator.share) { await navigator.share({ title: l.title, text, url: l.postUrl! }); return; }
+              } catch (e) { if ((e as Error).name === 'AbortError') return; }
+              window.open(`https://t.me/share/url?url=${encodeURIComponent(l.postUrl!)}&text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+            }}>
+              <Share2 className="h-4 w-4" /> Share
             </button>
           </div>
           {l.postUrl && <div className="break-all text-[11px] text-slate-500">{l.postUrl}</div>}

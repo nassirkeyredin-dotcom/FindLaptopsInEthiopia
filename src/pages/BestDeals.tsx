@@ -24,7 +24,7 @@ export default function BestDeals() {
         actions={
           <div className="flex items-center gap-3">
             {[80, 65, 50].map((v) => (
-              <span key={v} onClick={() => setMin(v)} className={cx('chip', min === v ? 'border-royal bg-royal text-white' : 'border-slate-300 bg-white')}>
+              <span key={v} onClick={() => setMin(v)} className={cx('chip', min === v ? 'border-royal bg-royal text-on-accent' : 'border-slate-300 bg-card')}>
                 {v === 80 ? 'Excellent only' : v === 65 ? 'Good+' : 'Fair+'}
               </span>
             ))}
@@ -33,7 +33,7 @@ export default function BestDeals() {
         }
       />
       {items.length === 0 ? <Empty title="No deals at this level">Lower the threshold or add more listings so the price comparison has more data.</Empty> : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+        <div className="stagger grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {items.map((s) => <ListingCard key={s.listing.id} s={s} />)}
         </div>
       )}

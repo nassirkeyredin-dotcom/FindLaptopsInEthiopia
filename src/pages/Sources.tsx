@@ -237,7 +237,7 @@ export default function Sources() {
 
   return (
     <>
-      <PageHeader title="Marketplace Sources" subtitle="Telegram shop channels come in automatically through the live feed. Add listings from anywhere else by pasting posts, importing CSV, or typing them in." />
+      <PageHeader title="Sources and adding" subtitle="Telegram shop channels come in automatically through the live feed. Add listings from anywhere else by pasting posts, importing CSV, or typing them in." />
 
       <div className="card mb-4 p-4">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -273,7 +273,7 @@ export default function Sources() {
 
       <PriceChecker />
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <div className="card p-4">
           <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-2 font-semibold"><Radio className="h-4 w-4 text-royal" /> Source scan simulator</div>

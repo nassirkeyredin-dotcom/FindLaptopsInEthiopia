@@ -53,12 +53,12 @@ export default function Profit() {
 
   return (
     <>
-      <PageHeader title="Profit Calculator" subtitle="Total investment = purchase + transport + repair + accessories + other. All values in ETB." />
+      <PageHeader title="Profit calculator" subtitle="Total investment = purchase + transport + repair + accessories + other. All values in ETB." />
       {ls && (
         <div className="mb-4"><Notice tone="blue">Prefilled from <button className="font-semibold underline" onClick={() => ui.openListing(ls.listing.id)}>{ls.listing.title}</button> ({ls.listing.sourceType}). Expected resale {ls.listing.expectedResaleEtb ? 'is from the listing record' : 'uses the market median'}{ls.profitIsEstimate ? ' and is an estimate' : ''}.{' '}
           <button className="underline" onClick={() => setLinked(null)}>Unlink</button></Notice></div>
       )}
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="card space-y-3 p-4">
           {field('purchase', 'Purchase price')}
           {field('transport', 'Transport', 'Ride / delivery within Addis')}

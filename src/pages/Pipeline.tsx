@@ -17,13 +17,13 @@ export default function Pipeline() {
   return (
     <>
       <PageTabs tabs={[{ id: 'saved', label: 'Saved' }, { id: 'pipeline', label: 'Buying steps' }]} active="pipeline" onPick={(id) => ui.go(id as Page)} />
-      <PageHeader title="Buying Pipeline" subtitle="Drag cards between stages (or use the arrows). Saved laptops can be added below." />
+      <PageHeader title="Buying steps" subtitle="Drag cards between stages (or use the arrows). Saved laptops can be added below." />
       {candidates.length > 0 && (
         <div className="card mb-4 p-3">
           <div className="mb-2 text-xs font-medium text-slate-500">Saved, not in pipeline yet</div>
           <div className="flex flex-wrap gap-2">
             {candidates.map((s) => (
-              <button key={s.listing.id} className="chip border-slate-300 bg-white hover:border-royal" onClick={() => updateListing(s.listing.id, { stage: 'Discovered' })}>
+              <button key={s.listing.id} className="chip border-slate-300 bg-card hover:border-royal" onClick={() => updateListing(s.listing.id, { stage: 'Discovered' })}>
                 + {s.listing.title.slice(0, 40)}
               </button>
             ))}

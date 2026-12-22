@@ -12,64 +12,60 @@ export function ListingCard({ s, dupes = 0 }: { s: Scored; dupes?: number }) {
   const inCompare = ui.compareIds.includes(l.id);
 
   return (
-    <div className="card group flex flex-col overflow-hidden transition-shadow hover:shadow-md">
-      <button className="relative block aspect-[16/10] w-full overflow-hidden" onClick={() => ui.openListing(l.id)}>
-        <LaptopImage src={l.imageUrl} brand={l.brand} className="h-full w-full" />
+    <article className="group flex flex-col">
+      <button className="relative block aspect-[4/3] w-full overflow-hidden rounded-md bg-surface" onClick={() => ui.openListing(l.id)} aria-label={`Open ${l.title}`}>
+        <LaptopImage src={l.imageUrl} brand={l.brand} className="h-full w-full transition-transform duration-500 ease-out group-hover:scale-[1.035]" />
         <div className="absolute left-2 top-2 flex flex-wrap gap-1">
           <SourceBadge type={l.sourceType} />
           {s.fresh && <FreshBadge />}
           <VerifyBadge v={l.verification} />
-          {isNewSinceVisit(l) && <span className="inline-flex items-center rounded-md bg-royal px-1.5 py-0.5 text-[10px] font-bold text-white">NEW</span>}
+          {isNewSinceVisit(l) && <span className="inline-flex items-center rounded-md bg-royal px-1.5 py-0.5 text-[10px] font-bold text-on-accent">NEW</span>}
           {priceDrop(l).amount > 0 && <span className="inline-flex items-center rounded-md bg-emerald-600 px-1.5 py-0.5 text-[10px] font-bold text-white" title={`Was ${etb(priceDrop(l).from)}`}>↓ {etb(priceDrop(l).amount)}</span>}
         </div>
         {dupes > 0 && (
-          <span className="absolute bottom-2 right-2 rounded-md bg-slate-900/80 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+          <span className="absolute bottom-2 right-2 rounded-md bg-black/80 px-1.5 py-0.5 text-[10px] font-semibold text-white">
             +{dupes} similar
           </span>
         )}
       </button>
 
-      <div className="flex flex-1 flex-col gap-2 p-3">
-        <div className="flex items-start justify-between gap-2">
-          <button onClick={() => ui.openListing(l.id)} className="text-left text-sm font-semibold leading-snug text-slate-900 hover:text-royal">
+      <div className="flex flex-1 flex-col pt-3">
+        <div className="flex items-center gap-1.5 text-[11.5px] text-slate-500">
+          <Avatar name={l.sellerName} size={18} />
+          <span className="truncate font-semibold text-slate-700">{l.sellerName}</span>
+          <span className="text-slate-300">/</span>
+          <span className="flex shrink-0 items-center gap-0.5"><MapPin className="h-3 w-3" />{l.subCity ?? l.city}</span>
+          <span className="text-slate-300">/</span>
+          <span className="shrink-0" title={new Date(l.postedAt).toLocaleString()}>{relTime(l.postedAt, now)}</span>
+        </div>
+        <div className="mt-1.5 flex items-start justify-between gap-2">
+          <button onClick={() => ui.openListing(l.id)} className="text-left font-display text-[17px] font-semibold leading-snug tracking-tight text-slate-900 decoration-royal decoration-2 underline-offset-4 hover:underline">
             {l.title}
           </button>
           <button
-            className="text-slate-400 hover:text-royal"
-            title={l.saved ? 'Unsave' : 'Save'}
+            className="mt-0.5 text-slate-400 transition-colors hover:text-royal"
+            title={l.saved ? 'Remove from My list' : 'Save to My list'}
+            aria-label={l.saved ? 'Remove from My list' : 'Save to My list'}
             onClick={() => updateListing(l.id, { saved: !l.saved })}
           >
             {l.saved ? <BookmarkCheck className="h-5 w-5 text-royal" /> : <Bookmark className="h-5 w-5" />}
           </button>
         </div>
 
-        <div className="flex items-baseline justify-between">
-          <div className="text-lg font-bold text-slate-900">{etb(l.priceEtb)}</div>
-          <div className={cx('text-xs font-medium', s.estProfit >= 0 ? 'text-emerald-600' : 'text-rose-600')} title={s.profitIsEstimate ? 'Estimated: resale value is a guess' : undefined}>
-            {s.profitIsEstimate ? '~' : ''}{s.estProfit >= 0 ? '+' : ''}{etb(s.estProfit).replace('ETB ', '')} profit
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="mt-2 flex items-baseline justify-between gap-2 border-t border-slate-200 pt-2">
+          <div className="num text-xl font-semibold tracking-tight text-slate-900">{etb(l.priceEtb)}</div>
           <ScoreBadge score={s.score} label={s.label} size="sm" />
-          <span className="text-[11px] text-slate-500">{l.condition}</span>
         </div>
-        <p className="line-clamp-2 text-[11px] leading-snug text-slate-500" title={s.rationale}>{s.rationale}</p>
+        <p className="mt-1 line-clamp-2 text-[12.5px] leading-snug text-slate-500" title={s.rationale}>
+          <span className={cx('font-medium', s.estProfit >= 0 ? 'text-emerald-700' : 'text-rose-700')} title={s.profitIsEstimate ? 'Estimated: resale value is a guess' : undefined}>
+            {s.profitIsEstimate ? '~' : ''}{s.estProfit >= 0 ? '+' : ''}{etb(s.estProfit).replace('ETB ', '')} resale margin.
+          </span>{' '}{s.rationale}
+        </p>
 
-        <div className="mt-auto flex items-center gap-2 border-t border-slate-100 pt-2 text-[11px] text-slate-500">
-          <Avatar name={l.sellerName} size={22} />
-          <div className="min-w-0 flex-1">
-            <div className="truncate font-medium text-slate-700">{l.sellerName}</div>
-            <div className="flex items-center gap-1">
-              <span>{l.platform}</span>·<MapPin className="h-3 w-3" />{l.subCity ?? l.city}·<span title={new Date(l.postedAt).toLocaleString()}>{relTime(l.postedAt, now)}</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap gap-1">
+        <div className="mt-auto flex flex-wrap gap-1 pt-3">
           {l.postUrl ? (
             <a href={l.postUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary btn-sm">
-              <ExternalLink className="h-3.5 w-3.5" /> Open Post
+              <ExternalLink className="h-3.5 w-3.5" /> Open post
             </a>
           ) : (
             <span className="btn btn-secondary btn-sm cursor-not-allowed opacity-60" title={l.sourceType === 'DEMO' ? 'DEMO listing: there is no real post' : 'No post URL saved yet'}>
@@ -77,7 +73,7 @@ export function ListingCard({ s, dupes = 0 }: { s: Scored; dupes?: number }) {
             </span>
           )}
           <button className="btn btn-secondary btn-sm" onClick={() => ui.openUpdateLink(l.id)}>
-            <Link2 className="h-3.5 w-3.5" /> Update Link
+            <Link2 className="h-3.5 w-3.5" /> Update link
           </button>
           {l.postUrl && (
             <button
@@ -97,6 +93,6 @@ export function ListingCard({ s, dupes = 0 }: { s: Scored; dupes?: number }) {
           </button>
         </div>
       </div>
-    </div>
+    </article>
   );
 }

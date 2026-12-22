@@ -44,7 +44,7 @@ export function LoginGate({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen items-center justify-center bg-navy p-4">
       <form onSubmit={submit} className="card w-full max-w-sm space-y-4 p-6">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-royal text-sm font-bold text-white">ET</div>
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-royal text-sm font-bold text-on-accent">ET</div>
           <div>
             <div className="font-semibold text-slate-900">Laptop Deal Finder</div>
             <div className="text-xs text-slate-500">Sign in to continue</div>

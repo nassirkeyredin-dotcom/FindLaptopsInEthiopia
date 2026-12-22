@@ -62,7 +62,7 @@ export default function SettingsPage() {
   return (
     <>
       <PageHeader title="Settings" />
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
         <div className="card space-y-3 p-4">
           <div className="font-semibold">Budgets (ETB)</div>
           {s.budgets.map((b, i) => (

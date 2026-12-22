@@ -1,23 +1,179 @@
 @import "tailwindcss";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/instrument-sans";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ── Theme ─────────────────────────────────────────────────────────────
+   Three roles drive everything: --bg (dominant paper), --surface (muted),
+   --accent (one sharp vermilion). Tailwind's slate scale is re-pointed at a
+   warm ink scale, so every existing utility follows light/dark mode. */
 @theme {
-  --color-navy: #0f172a;
-  --color-navy-800: #1e293b;
-  --color-royal: #2563eb;
-  --color-royal-dark: #1d4ed8;
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Instrument Sans Variable", "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces Variable", "Fraunces", ui-serif, Georgia, serif;
+  --color-card: var(--card);
+  --color-paper: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-on-accent: var(--accent-ink);
+  --color-royal: var(--accent);
+  --color-royal-dark: var(--accent-strong);
+  --color-navy: var(--bg);
+  --color-navy-800: var(--surface);
+  --color-slate-50: var(--n50);
+  --color-slate-100: var(--n100);
+  --color-slate-200: var(--n200);
+  --color-slate-300: var(--n300);
+  --color-slate-400: var(--n400);
+  --color-slate-500: var(--n500);
+  --color-slate-600: var(--n600);
+  --color-slate-700: var(--n700);
+  --color-slate-800: var(--n800);
+  --color-slate-900: var(--n900);
+  --animate-rise: rise 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: none; }
+  }
 }
 
+:root {
+  color-scheme: light;
+  --bg: #f4efe6;
+  --surface: #ebe4d6;
+  --card: #fbf8f2;
+  --ink: #1a1714;
+  --accent: #c4321a;
+  --accent-strong: #a32812;
+  --accent-ink: #ffffff;
+  --n50: #f3eee5;
+  --n100: #ebe4d6;
+  --n200: #ddd4c3;
+  --n300: #c9bea9;
+  --n400: #8a7f6c;
+  --n500: #71685a;
+  --n600: #574f44;
+  --n700: #413a32;
+  --n800: #2b2621;
+  --n900: #1a1714;
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #121110;
+  --surface: #1c1a17;
+  --card: #191715;
+  --ink: #f5f0e7;
+  --accent: #ff6a3d;
+  --accent-strong: #ff8a63;
+  --accent-ink: #1a0d08;
+  --n50: #1f1d1a;
+  --n100: #282521;
+  --n200: #34302b;
+  --n300: #48433c;
+  --n400: #7f776a;
+  --n500: #a59c8c;
+  --n600: #c3baa9;
+  --n700: #d9d1c1;
+  --n800: #eae3d5;
+  --n900: #f5f0e7;
+  --color-emerald-50: color-mix(in oklab, #34d399 12%, var(--card));
+  --color-emerald-100: color-mix(in oklab, #34d399 18%, var(--card));
+  --color-emerald-200: color-mix(in oklab, #34d399 32%, var(--card));
+  --color-emerald-300: color-mix(in oklab, #34d399 45%, var(--card));
+  --color-emerald-700: color-mix(in oklab, #34d399 85%, white);
+  --color-emerald-800: color-mix(in oklab, #34d399 75%, white);
+  --color-emerald-900: color-mix(in oklab, #34d399 60%, white);
+  --color-emerald-950: color-mix(in oklab, #34d399 50%, white);
+  --color-emerald-600: #34d399;
+  --color-amber-50: color-mix(in oklab, #fbbf24 12%, var(--card));
+  --color-amber-100: color-mix(in oklab, #fbbf24 18%, var(--card));
+  --color-amber-200: color-mix(in oklab, #fbbf24 32%, var(--card));
+  --color-amber-300: color-mix(in oklab, #fbbf24 45%, var(--card));
+  --color-amber-700: color-mix(in oklab, #fbbf24 85%, white);
+  --color-amber-800: color-mix(in oklab, #fbbf24 75%, white);
+  --color-amber-900: color-mix(in oklab, #fbbf24 60%, white);
+  --color-amber-950: color-mix(in oklab, #fbbf24 50%, white);
+  --color-amber-600: #fbbf24;
+  --color-rose-50: color-mix(in oklab, #fb7185 12%, var(--card));
+  --color-rose-100: color-mix(in oklab, #fb7185 18%, var(--card));
+  --color-rose-200: color-mix(in oklab, #fb7185 32%, var(--card));
+  --color-rose-300: color-mix(in oklab, #fb7185 45%, var(--card));
+  --color-rose-700: color-mix(in oklab, #fb7185 85%, white);
+  --color-rose-800: color-mix(in oklab, #fb7185 75%, white);
+  --color-rose-900: color-mix(in oklab, #fb7185 60%, white);
+  --color-rose-950: color-mix(in oklab, #fb7185 50%, white);
+  --color-rose-600: #fb7185;
+  --color-blue-50: color-mix(in oklab, #60a5fa 12%, var(--card));
+  --color-blue-100: color-mix(in oklab, #60a5fa 18%, var(--card));
+  --color-blue-200: color-mix(in oklab, #60a5fa 32%, var(--card));
+  --color-blue-300: color-mix(in oklab, #60a5fa 45%, var(--card));
+  --color-blue-700: color-mix(in oklab, #60a5fa 85%, white);
+  --color-blue-800: color-mix(in oklab, #60a5fa 75%, white);
+  --color-blue-900: color-mix(in oklab, #60a5fa 60%, white);
+  --color-blue-950: color-mix(in oklab, #60a5fa 50%, white);
+  --color-sky-50: color-mix(in oklab, #38bdf8 12%, var(--card));
+  --color-sky-100: color-mix(in oklab, #38bdf8 18%, var(--card));
+  --color-sky-200: color-mix(in oklab, #38bdf8 32%, var(--card));
+  --color-sky-300: color-mix(in oklab, #38bdf8 45%, var(--card));
+  --color-sky-700: color-mix(in oklab, #38bdf8 85%, white);
+  --color-sky-800: color-mix(in oklab, #38bdf8 75%, white);
+  --color-sky-900: color-mix(in oklab, #38bdf8 60%, white);
+  --color-sky-950: color-mix(in oklab, #38bdf8 50%, white);
+  --color-indigo-50: color-mix(in oklab, #818cf8 12%, var(--card));
+  --color-indigo-100: color-mix(in oklab, #818cf8 18%, var(--card));
+  --color-indigo-200: color-mix(in oklab, #818cf8 32%, var(--card));
+  --color-indigo-300: color-mix(in oklab, #818cf8 45%, var(--card));
+  --color-indigo-700: color-mix(in oklab, #818cf8 85%, white);
+  --color-indigo-800: color-mix(in oklab, #818cf8 75%, white);
+  --color-indigo-900: color-mix(in oklab, #818cf8 60%, white);
+  --color-indigo-950: color-mix(in oklab, #818cf8 50%, white);
+  --color-violet-50: color-mix(in oklab, #a78bfa 12%, var(--card));
+  --color-violet-100: color-mix(in oklab, #a78bfa 18%, var(--card));
+  --color-violet-200: color-mix(in oklab, #a78bfa 32%, var(--card));
+  --color-violet-300: color-mix(in oklab, #a78bfa 45%, var(--card));
+  --color-violet-700: color-mix(in oklab, #a78bfa 85%, white);
+  --color-violet-800: color-mix(in oklab, #a78bfa 75%, white);
+  --color-violet-900: color-mix(in oklab, #a78bfa 60%, white);
+  --color-violet-950: color-mix(in oklab, #a78bfa 50%, white);
+}
+
+html, body { background: var(--bg); color: var(--ink); }
+body { font-feature-settings: "ss01", "cv11"; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+::selection { background: color-mix(in oklab, var(--accent) 30%, transparent); }
+
 @layer components {
-  .card { @apply bg-white rounded-xl border border-slate-200 shadow-sm; }
-  .btn { @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed; }
-  .btn-primary { @apply bg-royal text-white hover:bg-royal-dark; }
-  .btn-secondary { @apply bg-white text-slate-700 border border-slate-300 hover:bg-slate-50; }
-  .btn-ghost { @apply text-slate-600 hover:bg-slate-100; }
+  .card { @apply bg-card rounded-md border border-slate-200; }
+  .btn { @apply inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-2 text-sm font-medium transition-[background-color,color,border-color,transform] duration-150 active:translate-y-px disabled:opacity-50 disabled:cursor-not-allowed; }
+  .btn-primary { @apply bg-royal hover:bg-royal-dark; color: var(--accent-ink); }
+  .btn-secondary { @apply bg-card text-slate-800 border border-slate-300 hover:border-slate-900; }
+  .btn-ghost { @apply text-slate-600 hover:bg-slate-100 hover:text-slate-900; }
   .btn-danger { @apply bg-rose-600 text-white hover:bg-rose-700; }
   .btn-sm { @apply px-2 py-1 text-xs; }
-  .input { @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder:text-slate-400 focus:border-royal focus:outline-none focus:ring-2 focus:ring-royal/20; }
-  .label { @apply block text-xs font-medium text-slate-600 mb-1; }
-  .section-title { @apply text-lg font-semibold text-slate-900; }
+  .input { @apply w-full rounded-md border border-slate-300 bg-card px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-royal focus:outline-none focus:ring-2 focus:ring-royal/25; }
+  .label { @apply block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500 mb-1; }
+  .section-title { @apply font-display text-xl font-semibold tracking-tight text-slate-900; }
   .chip { @apply inline-flex items-center rounded-full border px-3 py-1 text-xs font-medium transition-colors cursor-pointer select-none; }
+  .kicker { @apply text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500; }
+  .rule { @apply border-t border-slate-900; }
+  .num { font-variant-numeric: tabular-nums lining-nums; }
+  .link-u { @apply underline decoration-slate-300 decoration-1 underline-offset-4 transition-colors hover:decoration-royal; }
+}
+
+/* Staggered entrance: children of .stagger rise in one after another. */
+.stagger > * { animation: var(--animate-rise); }
+.stagger > *:nth-child(1) { animation-delay: 0ms; }
+.stagger > *:nth-child(2) { animation-delay: 70ms; }
+.stagger > *:nth-child(3) { animation-delay: 140ms; }
+.stagger > *:nth-child(4) { animation-delay: 210ms; }
+.stagger > *:nth-child(5) { animation-delay: 280ms; }
+.stagger > *:nth-child(6) { animation-delay: 350ms; }
+.stagger > *:nth-child(7) { animation-delay: 420ms; }
+.stagger > *:nth-child(8) { animation-delay: 490ms; }
+.stagger > *:nth-child(9) { animation-delay: 560ms; }
+.stagger > *:nth-child(10) { animation-delay: 630ms; }
+.stagger > *:nth-child(11) { animation-delay: 700ms; }
+.stagger > *:nth-child(12) { animation-delay: 770ms; }
+@media (prefers-reduced-motion: reduce) {
+  .stagger > *, .animate-rise { animation: none !important; }
 }

@@ -26,7 +26,7 @@ export default function Sellers() {
 
   return (
     <>
-      <PageHeader title="Seller Intelligence" subtitle="Tag sellers and channels by trust, keep notes and a history. Trust tags feed into deal scores (Avoid: −25, Trusted: +6)."
+      <PageHeader title="Sellers" subtitle="Tag sellers and channels by trust, keep notes and a history. Trust tags feed into deal scores (Avoid: −25, Trusted: +6)."
         actions={
           <form className="flex gap-2" onSubmit={(e) => {
             e.preventDefault();
@@ -39,11 +39,11 @@ export default function Sellers() {
             <input className="input w-56" value={newName} onChange={(e) => setNewName(e.target.value)} placeholder="New seller or @channel" />
             <button className="btn btn-primary" type="submit" disabled={!newName.trim()}><Plus className="h-4 w-4" /> Add seller</button>
           </form>} />
-      <div className="grid gap-4 lg:grid-cols-5">
-        <div className="card p-3 lg:col-span-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+        <div className="card min-w-0 p-3 lg:col-span-2">
           <div className="mb-2 flex gap-2">
-            <input className="input" placeholder="Search sellers…" value={q} onChange={(e) => setQ(e.target.value)} />
-            <select className="input w-auto" value={trustFilter} onChange={(e) => setTrustFilter(e.target.value as TrustTag | '')}>
+            <input className="input min-w-0" placeholder="Search sellers…" value={q} onChange={(e) => setQ(e.target.value)} />
+            <select className="input w-auto max-w-[42%] shrink-0" value={trustFilter} onChange={(e) => setTrustFilter(e.target.value as TrustTag | '')}>
               <option value="">All tags</option>{TRUST_TAGS.map((t) => <option key={t}>{t}</option>)}
             </select>
           </div>

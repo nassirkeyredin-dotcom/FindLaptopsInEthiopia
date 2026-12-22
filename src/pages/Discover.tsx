@@ -24,7 +24,7 @@ function Chips<T extends string>({ options, value, onChange }: { options: readon
         const on = value.includes(o);
         return (
           <span key={o} onClick={() => onChange(on ? value.filter((x) => x !== o) : [...value, o])}
-            className={cx('chip', on ? 'border-royal bg-royal text-white' : 'border-slate-300 bg-white text-slate-600 hover:border-royal')}>
+            className={cx('chip', on ? 'border-royal bg-royal text-on-accent' : 'border-slate-300 bg-card text-slate-600 hover:border-royal')}>
             {o}
           </span>
         );
@@ -43,7 +43,7 @@ export default function Discover() {
   const [nl, setNl] = useState('');
   const [nlNote, setNlNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [showFilters, setShowFilters] = useState(() => window.innerWidth >= 1024);
+  const [showFilters, setShowFilters] = useState(false);
 
   const set = (patch: Partial<Filters>) => setF((cur) => {
     const next = { ...cur, ...patch };
@@ -77,7 +77,7 @@ export default function Discover() {
   return (
     <>
       <PageTabs tabs={[{ id: 'discover', label: 'All laptops' }, { id: 'best', label: 'Best deals' }]} active="discover" onPick={(id) => ui.go(id as Page)} />
-      <PageHeader title="Discover Laptops" subtitle={`${results.length} matching listings${f.groupDuplicates ? `, ${groups.length} after grouping duplicates` : ''}.`} />
+      <PageHeader title="Find laptops" subtitle={`${results.length} matching listings${f.groupDuplicates ? `, ${groups.length} after grouping duplicates` : ''}.`} />
 
       <div className="card mb-4 p-3">
         <div className="flex flex-col gap-2 sm:flex-row">
@@ -119,7 +119,7 @@ export default function Discover() {
       <div className="-mx-3 mb-3 flex items-center gap-1.5 overflow-x-auto px-3 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 [&>*]:shrink-0">
         <span className="mr-1 text-xs font-medium text-slate-500">Budget:</span>
         {state.settings.budgets.map((b) => (
-          <span key={b.id} className={cx('chip', f.budgetId === b.id ? 'border-royal bg-royal text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-royal')}
+          <span key={b.id} className={cx('chip', f.budgetId === b.id ? 'border-royal bg-royal text-on-accent' : 'border-slate-300 bg-card text-slate-700 hover:border-royal')}
             onClick={() => set({ budgetId: f.budgetId === b.id ? null : b.id })}>
             {budgetRange(b)}
           </span>
@@ -166,7 +166,7 @@ export default function Discover() {
           {activeCount > 0 && <button className="text-royal underline" onClick={() => set(DEFAULT_FILTERS)}><X className="inline h-3 w-3" /> clear filters</button>}
         </Empty>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+        <div className="stagger grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
           {groups.map((g) => <ListingCard key={g.primary.listing.id} s={g.primary} dupes={g.dupes.length} />)}
         </div>
       )}

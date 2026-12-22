@@ -26,7 +26,7 @@ export default function Alerts() {
         </button>} />
       <div className="mb-4"><Notice>There is no background scheduler: checks only run while the app is open, and only over listings already in the app. Last check: <b>{relTime(s.lastFreshCheck, now)}</b>.</Notice></div>
 
-      <div className="grid gap-4 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <div className="space-y-4 xl:col-span-2">
           <div className="card p-4">
             <div className="mb-3 font-semibold">New alert rule</div>
