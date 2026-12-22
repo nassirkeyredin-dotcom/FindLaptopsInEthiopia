@@ -361,7 +361,7 @@ async function main() {
     .sort((a, b) => +new Date(b.postedAt) - +new Date(a.postedAt));
 
   if (!existsSync(dirname(out))) mkdirSync(dirname(out), { recursive: true });
-  const imgs = await cacheImages(final.filter((l) => l.verification?.status !== 'link_dead'), dirname(out), 220);
+  const imgs = await cacheImages(final.filter((l) => l.verification?.status !== 'link_dead'), dirname(out), 190);
   console.log(`Cached ${imgs} photos`);
   const summary = final.reduce<Record<string, number>>((a, l) => { const k = l.verification?.status ?? 'unchecked'; a[k] = (a[k] ?? 0) + 1; return a; }, {});
   writeFileSync(out, JSON.stringify({
