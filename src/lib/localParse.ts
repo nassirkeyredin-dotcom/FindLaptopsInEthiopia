@@ -130,21 +130,32 @@ export function localParseListing(text: string): ParsedListing {
   if (gen && !ryzen) f.cpuGen = parseInt(gen[1], 10);
   if (f.cpuGen == null) estimated.push('cpuGen');
 
-  const ram = t.match(/\b(4|8|12|16|18|24|32|36|48|64)\s*gb?\s*(?:of\s+)?(?:ram|ddr\d?|lpddr\d?x?|memory|unified)\b/i) || t.match(/\bram\s*[:\-]?\s*(4|8|12|16|32|64)\s*gb?/i);
+  // Separators like "4-GB-RAM", "8 GB / RAM", "RAM: 16GB" are common in Telegram posts.
+  const SEP = '[\\s\\-_:./|]*';
+  const ram = t.match(new RegExp(`\\b(2|4|6|8|12|16|18|24|32|36|48|64)${SEP}gb?${SEP}(?:of\\s+)?(?:ram|ddr\\d?|lpddr\\d?x?|memory|unified)`, 'i'))
+    || t.match(new RegExp(`\\b(?:ram|memory)${SEP}(2|4|6|8|12|16|24|32|64)${SEP}gb`, 'i'));
+  // Bare "4GB" (no RAM/SSD word) next to a bigger storage size is the RAM, e.g. "HP 250 G7 4GB 500GB".
+  const bareRam = !ram ? t.match(new RegExp(`\\b(2|4|6|8|12|16|32)${SEP}gb\\b(?!${SEP}(?:ssd|hdd|emmc|nvme|storage|rom|graphics|vram|gddr|video|dedicated))`, 'i')) : null;
   if (ram) f.ramGb = parseInt(ram[1], 10);
+  else if (bareRam) f.ramGb = parseInt(bareRam[1], 10);
   else { f.ramGb = 8; estimated.push('ramGb'); }
 
-  const st = t.match(/\b(128|256|500|512|1000|1|2|4)\s*(gb|tb)\s*(?:nvme\s*|m\.2\s*|pcie\s*)*(ssd|hdd|emmc|nvme)/i)
-    || t.match(/\b(128|256|500|512|1000)\s*(gb)\s*(ssd|hdd|nvme|m\.2|emmc)?/i)
-    || t.match(/\b(1|2)\s*(tb|tera)\s*(ssd|hdd|nvme|m\.2|emmc)?/i);
+  const SIZES = '32|64|120|128|160|180|240|250|256|320|480|500|512|640|750|1000';
+  const st = t.match(new RegExp(`\\b(${SIZES}|1|2|4)${SEP}(gb|tb)${SEP}(?:nvme${SEP}|m\\.2${SEP}|pcie${SEP}|sata${SEP})*(ssd|hdd|emmc|nvme)`, 'i'))
+    || t.match(new RegExp(`\\b(${SIZES}|1|2)${SEP}(gb|tb)${SEP}(?:[a-z]+${SEP}){1,2}(ssd|hdd|emmc|nvme)\\b`, 'i'))
+    || t.match(new RegExp(`\\b(128|256|512|500|1000)()${SEP}(ssd|hdd|nvme)\\b`, 'i'))
+    || t.match(new RegExp(`\\b(${SIZES})${SEP}(gb)${SEP}(ssd|hdd|nvme|m\\.2|emmc|storage|hard|rom)`, 'i'))
+    || t.match(new RegExp(`\\b(?:ssd|hdd|storage|nvme)${SEP}(${SIZES})${SEP}(gb)()`, 'i'))
+    || t.match(new RegExp(`\\b(1|2)${SEP}(tb|tera)${SEP}(ssd|hdd|nvme|m\\.2|emmc|storage)?`, 'i'))
+    || t.match(new RegExp(`\\b(${SIZES})${SEP}(gb)()(?!${SEP}(?:ram|ddr|lpddr|memory|unified|graphics|vram|gddr))`, 'i'));
   if (st) {
     const n = parseInt(st[1], 10);
-    f.storageGb = /^t/i.test(st[2]) ? n * 1000 : n;
-    const kind = (st[3] || '').toLowerCase();
+    f.storageGb = /^t/i.test(st[2] || '') ? n * 1000 : n;
+    const kind = /^(storage|hard|rom)$/i.test(st[3] || '') ? (/hard/i.test(st[3]) ? 'hdd' : '') : (st[3] || '').toLowerCase();
     // No type given: 320/500/750 GB and 1-2 TB without "SSD" anywhere are almost always hard drives.
-    const hddSize = [320, 500, 750, 1000, 2000].includes(f.storageGb);
+    const hddSize = [160, 250, 320, 500, 640, 750, 1000, 2000].includes(f.storageGb);
     f.storageType = (kind === 'hdd' ? 'HDD' : kind === 'emmc' ? 'eMMC' : kind ? 'SSD' : /hdd|hard\s*dis[ck]/i.test(t) ? 'HDD' : /ssd|nvme|m\.2/i.test(t) ? 'SSD' : hddSize ? 'HDD' : 'SSD') as StorageType;
-    if (!st[3] && !/ssd|hdd/i.test(t)) estimated.push('storageType');
+    if (!kind && !/ssd|hdd|hard\s*dis[ck]/i.test(t)) estimated.push('storageType');
   } else {
     f.storageGb = 256;
     f.storageType = 'SSD';

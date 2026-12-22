@@ -176,12 +176,25 @@ async function recheckPost(l: Listing, fetchedAt: string): Promise<Listing> {
       return { ...l, verification: { ...(l.verification ?? { priceInPost: null }), status: 'link_dead', linkOk: false, checkedAt: fetchedAt, notes: ['The post is gone or no longer public. It was probably sold or deleted.'] } as Verification };
     }
     const text = htmlToText(textHtml);
-    const now = localParseListing(text).fields.priceEtb ?? findLoosePrice(text);
-    const pc = checkPrice(text, now ?? l.priceEtb, !localParseListing(text).fields.priceEtb);
+    const parsed = localParseListing(text);
+    const f = parsed.fields;
+    const now = f.priceEtb ?? findLoosePrice(text);
+    // Re-read the specs too, so older posts pick up parser fixes instead of keeping a stale guess.
+    const specs: Partial<Listing> = {
+      ...(f.brand && f.brand !== 'Unknown' ? { brand: f.brand, title: (f.title ?? l.title).slice(0, 120) } : {}),
+      ...(f.model && f.model !== 'Unknown model' ? { model: f.model } : {}),
+      ...(f.cpu && f.cpu !== 'Unknown CPU' ? { cpu: f.cpu, cpuGen: f.cpuGen } : {}),
+      ...(f.ramGb ? { ramGb: f.ramGb } : {}),
+      ...(f.storageGb ? { storageGb: f.storageGb, storageType: f.storageType ?? l.storageType } : {}),
+      description: text.slice(0, 1500),
+      aiEstimatedFields: [...new Set([...parsed.estimated.filter((k) => k !== 'subCity' && k !== 'priceEtb'), ...(l.aiEstimatedFields ?? []).filter((k) => k === 'subCity' || k === 'priceEtb')])],
+    };
+    const pc = checkPrice(text, now ?? l.priceEtb, !f.priceEtb);
     const changed = now != null && now !== l.priceEtb && !(pc.struckPrices ?? []).includes(l.priceEtb);
     const corrected = now != null && now !== l.priceEtb && !changed;
     return {
       ...l,
+      ...specs,
       priceEtb: now ?? l.priceEtb,
       lastChecked: fetchedAt,
       ...(corrected ? { priceHistory: [{ at: l.addedAt, priceEtb: now! }] } : {}),
@@ -350,6 +363,14 @@ async function main() {
         await new Promise((res) => setTimeout(res, 300));
       }
       if (old.length) console.log(`Re-checked ${old.length} older posts: ${dead} gone`);
+      // Posts we couldn't re-open (gone or skipped) still get their specs re-read from the saved text.
+      final = final.map((l) => {
+        if (l.lastChecked === fetchedAt || !l.description) return l;
+        const r = localParseListing(l.description);
+        const f = r.fields;
+        const est = (l.aiEstimatedFields ?? []).filter((k) => !['ramGb', 'storageGb', 'storageType'].includes(k) || r.estimated.includes(k));
+        return { ...l, aiEstimatedFields: est, ...(f.ramGb ? { ramGb: f.ramGb } : {}), ...(f.storageGb ? { storageGb: f.storageGb, storageType: f.storageType ?? l.storageType } : {}) };
+      });
     } catch (e) {
       console.warn(`Could not read previous listings: ${(e as Error).message}`);
     }
