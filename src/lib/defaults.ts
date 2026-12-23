@@ -24,6 +24,10 @@ export const DEFAULT_SETTINGS: Settings = {
 
 export const NO_UPPER_LIMIT = 100000000;
 
+/** Default Deal Hunter profile: ETB 20,000–50,000, the five brands from the hunter brief. */
+export const DEFAULT_HUNTER = { minEtb: 20000, maxEtb: 50000, brands: ['Dell', 'HP', 'Lenovo', 'Acer', 'Google'] };
+export const HUNTER_BRANDS = ['Dell', 'HP', 'Lenovo', 'Acer', 'Google', 'Asus', 'Apple', 'Microsoft', 'Toshiba', 'MSI'];
+
 /** "10k–15k ETB", or "40k+ ETB" when the tier has no real upper limit. */
 export function budgetRange(b: { min: number; max: number }) {
   const k = (n: number) => `${Math.round(n / 100) / 10}k`.replace('.0k', 'k');

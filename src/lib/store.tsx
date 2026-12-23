@@ -193,7 +193,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const res = await fetch(url, { cache: 'no-store' });
       if (res.status === 404) { setLiveFeed({ url, state: 'missing', error: 'No live listings file found yet. The scheduled fetcher has not run for this copy of the app.' }); return null; }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json() as { generatedAt?: string; sources?: LiveFeedStatus['sources']; listings?: Listing[]; verification?: Record<string, number> };
+      const data = await res.json() as { generatedAt?: string; sources?: LiveFeedStatus['sources']; listings?: Listing[]; verification?: Record<string, number>; review?: LiveFeedStatus['review'] };
       let addedCount = 0;
       const incoming = (Array.isArray(data.listings) ? data.listings : [])
         .filter((l) => l && typeof l.id === 'string' && typeof l.priceEtb === 'number' && l.priceEtb > 0 && l.postUrl);
@@ -231,7 +231,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           listings: [...added, ...s.listings.map((l) => (incomingIds.has(l.id) ? merged.find((m) => m.id === l.id)! : l))],
         };
       });
-      setLiveFeed({ url, state: 'ok', generatedAt: data.generatedAt, loadedAt: new Date().toISOString(), count: incoming.length, sources: data.sources, verification: data.verification, lastAdded: addedCount });
+      setLiveFeed({ url, state: 'ok', generatedAt: data.generatedAt, loadedAt: new Date().toISOString(), count: incoming.length, sources: data.sources, verification: data.verification, lastAdded: addedCount, review: Array.isArray(data.review) ? data.review : [] });
       if (!opts?.quiet) toast(addedCount ? `${addedCount} new post${addedCount === 1 ? '' : 's'} added` : 'Up to date: no new posts since your last check', 'success');
       return addedCount;
     } catch (e) {

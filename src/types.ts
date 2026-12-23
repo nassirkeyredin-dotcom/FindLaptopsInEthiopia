@@ -141,7 +141,14 @@ export interface Settings {
   freshWindowHours: number; // only show posts newer than this many hours (0 = show all)      // JSON file written by scripts/fetch-telegram.ts (same folder by default)
   demoMigratedV2?: boolean;
   budgetsV3?: boolean;
+  hunter?: HunterProfile;
 }
+
+/** The Deal Hunter's buying profile: which posts count as a match. */
+export interface HunterProfile { minEtb: number; maxEtb: number; brands: string[] }
+
+/** A laptop post the fetcher couldn't turn into a listing (no price), kept for manual review. */
+export interface ReviewPost { id: string; channel: string; sellerName: string; postUrl: string; postedAt: string; text: string; hasPhoto: boolean; city: string; brand: string | null; cpu: string | null; ramGb: number | null; storage: string | null; reason: string }
 
 export interface LiveFeedSource { channel: string; ok: boolean; posts: number; listings: number; skippedNoPrice?: number; error?: string; discovered?: boolean }
 
@@ -154,6 +161,7 @@ export interface LiveFeedStatus {
   sources?: LiveFeedSource[];
   verification?: Record<string, number>;
   lastAdded?: number;    // new posts found by the last load in this browser
+  review?: ReviewPost[]; // laptop posts with no price, for the Needs review queue
   error?: string;
 }
 
@@ -179,4 +187,4 @@ export interface Filters {
 
 export type Page =
   | 'dashboard' | 'discover' | 'best' | 'compare' | 'sources' | 'saved' | 'pipeline'
-  | 'sellers' | 'analytics' | 'alerts' | 'profit' | 'assistant' | 'settings';
+  | 'sellers' | 'analytics' | 'alerts' | 'profit' | 'assistant' | 'settings' | 'brief';

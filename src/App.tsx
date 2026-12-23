@@ -3,6 +3,7 @@ import {
   Bell, Bot, Calculator, ChevronsLeft, ChevronsRight, Database, GitCompare, LayoutDashboard,
   Menu, Search, Settings as SettingsIcon, Star, Users, Scale, MoreHorizontal, Sun, Moon,
 } from 'lucide-react';
+import { Newspaper } from 'lucide-react';
 import { useTheme } from './lib/theme';
 import { LogOut } from 'lucide-react';
 import { logout } from './components/LoginGate';
@@ -17,6 +18,7 @@ import { UpdateLinkDialog } from './components/UpdateLinkDialog';
 import { useFreshCheck } from './lib/freshCheck';
 
 const Dashboard = lazy(() => import('./pages/Dashboard'));
+const DealHunter = lazy(() => import('./pages/DealHunter'));
 const Discover = lazy(() => import('./pages/Discover'));
 const BestDeals = lazy(() => import('./pages/BestDeals'));
 const PriceComparison = lazy(() => import('./pages/PriceComparison'));
@@ -37,7 +39,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: 'Find & buy',
     items: [
-      { id: 'dashboard', label: 'Home', hint: "Today's best and freshest", icon: LayoutDashboard },
+      { id: 'dashboard', label: 'Deal Hunter', hint: 'Matches, review queue, all posts', icon: LayoutDashboard },
       { id: 'discover', label: 'Find laptops', hint: 'Search, filter, best deals', icon: Search },
       { id: 'saved', label: 'My list', hint: 'Saved laptops and buying steps', icon: Star },
       { id: 'compare', label: 'Prices', hint: 'Market prices and charts', icon: Scale },
@@ -47,6 +49,7 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
   {
     title: 'Tools',
     items: [
+      { id: 'brief', label: 'Daily brief', hint: 'Deal of the day, price ladder, drops', icon: Newspaper },
       { id: 'profit', label: 'Profit calculator', hint: 'Will this flip make money?', icon: Calculator },
       { id: 'sellers', label: 'Sellers', hint: 'Trust tags and notes', icon: Users },
       { id: 'alerts', label: 'Alerts', hint: 'Get told about new matches', icon: Bell },
@@ -57,10 +60,10 @@ const NAV_GROUPS: { title: string; items: NavItem[] }[] = [
 ];
 /** Pages shown as a tab of another menu item. */
 const PARENT: Partial<Record<Page, Page>> = { best: 'discover', pipeline: 'saved', analytics: 'compare' };
-const ALL_PAGES: Page[] = ['dashboard', 'discover', 'best', 'compare', 'analytics', 'sources', 'saved', 'pipeline', 'sellers', 'alerts', 'profit', 'assistant', 'settings'];
+const ALL_PAGES: Page[] = ['dashboard', 'discover', 'best', 'compare', 'analytics', 'sources', 'saved', 'pipeline', 'sellers', 'alerts', 'profit', 'assistant', 'settings', 'brief'];
 
 const PAGES: Record<Page, React.ComponentType> = {
-  dashboard: Dashboard, discover: Discover, best: BestDeals, compare: PriceComparison, sources: Sources,
+  dashboard: DealHunter, brief: Dashboard, discover: Discover, best: BestDeals, compare: PriceComparison, sources: Sources,
   saved: Saved, pipeline: Pipeline, sellers: Sellers, analytics: Analytics, alerts: Alerts, profit: Profit,
   assistant: Assistant, settings: SettingsPage,
 };
@@ -138,7 +141,7 @@ export default function App() {
               <span className="font-display text-2xl font-black italic leading-none text-royal">L</span>
             ) : (
               <div className="min-w-0 leading-none">
-                <div className="font-display text-[22px] font-semibold tracking-tight text-slate-900">Laptop <span className="italic text-royal">Deals</span></div>
+                <div className="font-display text-[22px] font-semibold tracking-tight text-slate-900">Deal <span className="italic text-royal">Hunter</span></div>
                 <div className="kicker mt-1 !text-[9.5px]">Addis Ababa · prices in ETB</div>
               </div>
             )}
@@ -216,7 +219,7 @@ export default function App() {
           <header className="sticky top-0 z-20 border-b border-slate-200 bg-paper/85 backdrop-blur-md">
             <div className="mx-auto flex h-14 max-w-[1320px] items-center gap-2 px-4 sm:h-16 sm:gap-4 sm:px-8">
               <button className="btn btn-ghost -ml-2 hidden sm:inline-flex lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open menu"><Menu className="h-5 w-5" /></button>
-              <span className="whitespace-nowrap font-display text-[17px] font-semibold tracking-tight text-slate-900 max-[409px]:hidden sm:hidden">Laptop <span className="italic text-royal">Deals</span></span>
+              <span className="whitespace-nowrap font-display text-[17px] font-semibold tracking-tight text-slate-900 max-[409px]:hidden sm:hidden">Deal <span className="italic text-royal">Hunter</span></span>
               <span className="font-display text-xl font-black italic leading-none text-royal min-[410px]:hidden">L</span>
               <div className="kicker hidden sm:block">{today}</div>
               <div className="ml-auto flex items-center gap-1.5 sm:gap-3">

@@ -27,6 +27,9 @@ const root = resolve(here, '..');
 export interface ChannelCfg { username: string; name?: string; city?: string; subCity?: SubCity | null; discovered?: boolean }
 interface Config { pagesPerChannel?: number; maxAgeDays?: number; channels: ChannelCfg[] }
 
+export interface ReviewPost { id: string; channel: string; sellerName: string; postUrl: string; postedAt: string; text: string; hasPhoto: boolean; city: string; brand: string | null; cpu: string | null; ramGb: number | null; storage: string | null; reason: string }
+const SOLD_POST_RE = /\b(sold\s*out|sold)\b|ተሸጧል/i;
+
 export interface RawPost { channel: string; id: number; datetime: string; text: string; photo?: string; forwardedFrom?: string }
 
 export const LAPTOP_RE = /\b(laptop|notebook|thinkpad|elitebook|probook|zbook|latitude|precision|inspiron|vostro|xps|macbook|pavilion|envy|spectre|omen|victus|vivobook|zenbook|rog|tuf|ideapad|yoga|legion|surface|aspire|nitro|predator|chromebook|core\s*i[3579]|ryzen\s*[3579]|ላፕቶፕ)\b/i;
@@ -274,6 +277,8 @@ async function main() {
   const cutoff = Date.now() - (cfg.maxAgeDays ?? 10) * 86400_000;
   const fetchedAt = new Date().toISOString();
   const apiKey = process.env.GEMINI_API_KEY || process.env.API_KEY || '';
+  // Laptop posts with no readable price ("price: ask" etc.). They can't be scored, so they go to a review queue.
+  const review: ReviewPost[] = [];
   const sources: { channel: string; ok: boolean; posts: number; listings: number; skippedNoPrice?: number; error?: string; discovered?: boolean }[] = [];
   const listings: Listing[] = [];
 
@@ -305,6 +310,21 @@ async function main() {
       const fresh = posts.filter((p) => +new Date(p.datetime) >= cutoff && !(p.forwardedFrom && p.forwardedFrom.toLowerCase() !== ch.username.toLowerCase() && readSet.has(p.forwardedFrom.toLowerCase())));
       const ls = fresh.map((p) => postToListing(p, ch, title, fetchedAt)).filter((x): x is Listing => !!x);
       const laptopPosts = fresh.filter((p) => LAPTOP_RE.test(p.text) && !NOT_LAPTOP_RE.test(p.text)).length;
+      const listed = new Set(ls.map((l) => l.postUrl));
+      for (const p of fresh) {
+        const url = `https://t.me/${p.channel}/${p.id}`;
+        if (listed.has(url) || !LAPTOP_RE.test(p.text) || NOT_LAPTOP_RE.test(p.text) || SOLD_POST_RE.test(p.text)) continue;
+        const f = localParseListing(p.text);
+        review.push({
+          id: `tg-${p.channel}-${p.id}`, channel: p.channel, sellerName: ch.name || title || `@${p.channel}`, postUrl: url, postedAt: p.datetime,
+          text: p.text.slice(0, 400), hasPhoto: !!p.photo, city: ch.city ?? 'Addis Ababa',
+          brand: f.fields.brand && f.fields.brand !== 'Unknown' ? f.fields.brand : null,
+          cpu: f.fields.cpu && f.fields.cpu !== 'Unknown CPU' ? f.fields.cpu : null,
+          ramGb: f.estimated.includes('ramGb') ? null : f.fields.ramGb ?? null,
+          storage: f.estimated.includes('storageGb') ? null : `${(f.fields.storageGb ?? 0) >= 1000 ? (f.fields.storageGb ?? 0) / 1000 + 'TB' : f.fields.storageGb + 'GB'} ${f.fields.storageType ?? ''}`.trim(),
+          reason: 'No price in the post',
+        });
+      }
       listings.push(...ls);
       sources.push({ channel: ch.username, ok: true, posts: fresh.length, listings: ls.length, skippedNoPrice: laptopPosts - ls.length, ...(ch.discovered ? { discovered: true } : {}) });
       console.log(`@${ch.username}: ${fresh.length} posts in window, ${ls.length} laptop listings, ${laptopPosts - ls.length} laptop posts without a price skipped`);
@@ -392,6 +412,7 @@ async function main() {
     sources,
     verification: summary,
     listings: final,
+    review: review.sort((a, b) => +new Date(b.postedAt) - +new Date(a.postedAt)).slice(0, 150),
   }, null, 1));
   console.log(`Wrote ${final.length} listings to ${out}`);
   if (sources.every((s) => !s.ok)) process.exitCode = 1;

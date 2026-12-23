@@ -117,8 +117,8 @@ export function localParseListing(text: string): ParsedListing {
       const num = cpu[3].match(/^\d+/)![0];
       f.cpuGen = num.length === 5 ? parseInt(num.slice(0, 2), 10) : parseInt(num[0], 10);
     }
-  } else if (/core\s*ultra\s*([579])/i.test(t)) {
-    const m = t.match(/core\s*ultra\s*([579])/i)!;
+  } else if (/(?:core\s*)?ultra\s*([579])\b/i.test(t)) {
+    const m = t.match(/(?:core\s*)?ultra\s*([579])\b/i)!;
     f.cpu = `Core Ultra ${m[1]}`;
     f.cpuGen = 14;
   } else if (/\bM[1-5](?:\s*(?:Pro|Max))?\b/.test(t) && /mac/i.test(t)) {
