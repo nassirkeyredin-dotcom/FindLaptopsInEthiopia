@@ -14,6 +14,6 @@ def dashboard(request:Request,view:str="matches"):
         review=c.execute("SELECT COUNT(*) n FROM listings WHERE review_required=1").fetchone()["n"]
         channels_count=c.execute("SELECT COUNT(*) n FROM channels WHERE enabled=1").fetchone()["n"]
         rows=c.execute("""SELECT * FROM listings WHERE (?='all' OR (?='matches' AND matched=1 AND sold_status!='sold') OR (?='review' AND review_required=1)) ORDER BY posted_at DESC LIMIT 200""",(view,view,view)).fetchall()
-    return templates.TemplateResponse("dashboard.html",{"request":request,"rows":rows,"total":total,"matches":matches,"review":review,"channels":channels_count,"view":view})
+    return templates.TemplateResponse(request,"dashboard.html",{"rows":rows,"total":total,"matches":matches,"review":review,"channels":channels_count,"view":view})
 @app.get("/health")
 def health(): return {"status":"ok"}
