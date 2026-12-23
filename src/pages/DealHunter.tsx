@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
-import { ExternalLink, ImageIcon, SlidersHorizontal } from 'lucide-react';
+import { ExternalLink, ImageIcon, Laptop, SlidersHorizontal } from 'lucide-react';
 import { useStore } from '../lib/store';
 import { useScored, useUi } from '../lib/hooks';
 import { inMarket } from '../lib/scoring';
 import { etb, hoursSince, relTime } from '../lib/format';
 import { DEFAULT_HUNTER, HUNTER_BRANDS } from '../lib/defaults';
 import { ScanPanel } from '../components/ScanPanel';
-import { cx } from '../components/ui';
+import { cx, LaptopImage } from '../components/ui';
 import type { HunterProfile, Listing, ReviewPost } from '../types';
 
 type View = 'matches' | 'review' | 'all';
@@ -17,8 +17,10 @@ interface Row {
   channel: string;
   postedAt: string;
   postUrl: string;
+  title: string;
   text: string;
   hasPhoto: boolean;
+  imageUrl: string | null;
   priceEtb: number | null;
   brand: string | null;
   cpu: string | null;
@@ -30,6 +32,7 @@ interface Row {
 }
 
 const isChromebook = (t: string) => /chromebook/i.test(t);
+const etbK = (n: number) => (n >= 1000 ? `${Math.round(n / 1000)}k` : String(n));
 const brandLabel = (b: string) => (b === 'Google' ? 'Google Chromebook' : b);
 
 function matchesProfile(l: Listing, p: HunterProfile) {
@@ -55,7 +58,7 @@ function fromListing(l: Listing, p: HunterProfile): Row {
   const match = matchesProfile(l, p);
   return {
     id: l.id, channel: l.postUrl?.match(/t\.me\/([^/]+)/)?.[1] ?? l.sellerName, postedAt: l.postedAt, postUrl: l.postUrl ?? '',
-    text: l.description || l.title, hasPhoto: !!l.imageUrl, priceEtb: l.priceEtb,
+    title: l.title, text: l.description || l.title, hasPhoto: !!l.imageUrl, imageUrl: l.imageUrl ?? null, priceEtb: l.priceEtb,
     brand: l.brand === 'Unknown' ? null : l.brand, cpu: (l.aiEstimatedFields ?? []).includes('cpu') ? null : l.cpu,
     ramGb: (l.aiEstimatedFields ?? []).includes('ramGb') ? null : l.ramGb,
     storage: (l.aiEstimatedFields ?? []).includes('storageGb') ? null : `${l.storageGb >= 1000 ? l.storageGb / 1000 + 'TB' : l.storageGb + 'GB'} ${l.storageType}`,
@@ -66,25 +69,21 @@ function fromListing(l: Listing, p: HunterProfile): Row {
 
 function fromReview(r: ReviewPost): Row {
   return {
-    id: r.id, channel: r.channel, postedAt: r.postedAt, postUrl: r.postUrl, text: r.text, hasPhoto: r.hasPhoto,
+    id: r.id, channel: r.channel, postedAt: r.postedAt, postUrl: r.postUrl, text: r.text, hasPhoto: r.hasPhoto, imageUrl: null,
+    title: (r.text.split('\n').map((x) => x.replace(/[^\p{L}\p{N}\s"'.,/()+-]/gu, '').trim()).find((x) => x.length > 4) ?? 'Laptop post').slice(0, 90),
     priceEtb: null, brand: r.brand, cpu: r.cpu, ramGb: r.ramGb, storage: r.storage, status: 'review', reasons: [r.reason],
   };
 }
 
 function StatusTag({ row }: { row: Row }) {
   const cls = {
-    sold: 'bg-slate-100 text-slate-600 ring-slate-300',
-    match: 'bg-emerald-50 text-emerald-800 ring-emerald-200',
-    review: 'bg-amber-50 text-amber-800 ring-amber-200',
-    other: 'bg-surface text-slate-600 ring-slate-200',
+    sold: 'bg-slate-200 text-slate-600',
+    match: 'bg-emerald-600 text-white',
+    review: 'bg-amber-100 text-amber-900',
+    other: 'bg-surface text-slate-500 ring-1 ring-inset ring-slate-200',
   }[row.status];
-  const label = { sold: 'Marked sold', match: 'Budget match', review: 'Review', other: 'Outside profile' }[row.status];
-  return (
-    <div className="space-y-1">
-      <span className={cx('inline-block whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset', cls)}>{label}</span>
-      {row.reasons.length > 0 && row.status !== 'sold' && <div className="text-[11px] leading-snug text-slate-500">{row.reasons.join(' · ')}</div>}
-    </div>
-  );
+  const label = { sold: 'Sold', match: 'Budget match', review: 'Review', other: 'Outside budget' }[row.status];
+  return <span className={cx('inline-block whitespace-nowrap rounded-[3px] px-1.5 py-px text-[10px] font-bold uppercase tracking-[0.06em]', cls)}>{label}</span>;
 }
 
 function Specs({ row }: { row: Row }) {
@@ -180,34 +179,50 @@ export default function DealHunter() {
     { id: 'all', label: 'All posts' },
   ];
 
+  const statCaption: Record<string, string> = {
+    'Active sources': 'Telegram shops read',
+    'Posts collected': `in ${windowLabel}`,
+    'Budget matches': `${etbK(profile.minEtb)}–${etbK(profile.maxEtb)}, your brands`,
+    'Needs review': 'price, brand or spec missing',
+  };
+
   return (
-    <div className="stagger space-y-6 sm:space-y-8">
+    <div className="space-y-6 sm:space-y-8">
       <h1 className="sr-only">Ethiopia Laptop Deal Hunter</h1>
 
       <ScanPanel />
 
-      <section className="grid grid-cols-2 gap-px overflow-hidden rounded-md border border-slate-200 bg-slate-200 md:grid-cols-4">
-        {stats.map((s) => (
-          <button key={s.label} disabled={!s.view} onClick={() => s.view && setView(s.view)}
-            className={cx('bg-card p-4 text-left transition-colors enabled:hover:bg-surface', s.view === view && 'bg-surface')}>
-            <div className="kicker">{s.label}</div>
-            <div className="num mt-1 font-display text-3xl font-semibold text-slate-900">{s.value}</div>
-          </button>
-        ))}
+      {/* Editorial stat strip: big serif numbers between hairlines */}
+      <section className="stagger grid grid-cols-2 border-y border-slate-900 md:grid-cols-4">
+        {stats.map((s, i) => {
+          const active = s.view === view;
+          return (
+            <button key={s.label} disabled={!s.view} onClick={() => s.view && setView(s.view)}
+              className={cx('group relative px-1 py-4 text-left transition-colors sm:px-5 sm:py-5',
+                i % 2 === 1 && 'border-l border-slate-200 pl-4', i >= 2 && 'border-t border-slate-200 md:border-t-0', i === 2 && 'md:border-l md:pl-5 max-md:!border-l-0 max-md:pl-1',
+                s.view && 'enabled:hover:bg-surface/70')}>
+              <span className={cx('absolute inset-x-0 top-0 h-[3px] origin-left bg-royal transition-transform duration-300', active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-50')} />
+              <div className="kicker">{s.label}</div>
+              <div className={cx('num mt-1 font-display text-4xl font-semibold leading-none tracking-tight sm:text-5xl', s.label === 'Budget matches' ? 'text-royal' : 'text-slate-900')}>{s.value}</div>
+              <div className="mt-1.5 text-xs text-slate-500">{statCaption[s.label]}</div>
+            </button>
+          );
+        })}
       </section>
 
       <section className="min-w-0">
-        <div className="flex flex-wrap items-end justify-between gap-3 border-b border-slate-200">
-          <nav className="-mb-px flex gap-1 overflow-x-auto">
+        {/* Toolbar: sticks under the header while scrolling */}
+        <div className="sticky top-14 z-10 -mx-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-paper/90 px-4 py-2 backdrop-blur sm:top-16 sm:-mx-8 sm:px-8">
+          <nav className="flex rounded-full border border-slate-300 p-0.5" aria-label="View">
             {tabs.map((t) => (
-              <button key={t.id} onClick={() => setView(t.id)}
-                className={cx('whitespace-nowrap border-b-2 px-3 py-2 text-sm font-medium transition-colors', view === t.id ? 'border-royal text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-900')}>
-                {t.label} <span className="num text-slate-400">{counts[t.id]}</span>
+              <button key={t.id} onClick={() => setView(t.id)} aria-pressed={view === t.id}
+                className={cx('whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-medium transition-colors sm:px-4', view === t.id ? 'bg-slate-900 text-paper' : 'text-slate-600 hover:text-slate-900')}>
+                {t.label} <span className={cx('num ml-0.5', view === t.id ? 'opacity-70' : 'text-slate-400')}>{counts[t.id]}</span>
               </button>
             ))}
           </nav>
-          <div className="mb-1 flex items-center gap-2">
-            <select aria-label="Posted within" className="input !w-auto !py-1 text-xs" value={win} onChange={(e) => pickWin(Number(e.target.value))}>
+          <div className="flex items-center gap-1.5">
+            <select aria-label="Posted within" className="input !w-auto !rounded-full !py-1.5 !pl-3 !pr-8 text-[13px]" value={win} onChange={(e) => pickWin(Number(e.target.value))}>
               <option value={72}>Last 3 days</option>
               <option value={24}>Last 24 hours</option>
               <option value={12}>Last 12 hours</option>
@@ -215,85 +230,71 @@ export default function DealHunter() {
               <option value={3}>Last 3 hours</option>
               <option value={1}>Last 1 hour</option>
             </select>
-            <button className="btn btn-ghost btn-sm" onClick={() => setEditing((e) => !e)}><SlidersHorizontal size={14} /> Budget profile</button>
+            <button className={cx('btn btn-sm !rounded-full border', editing ? 'border-slate-900 bg-slate-900 text-paper' : 'border-slate-300 text-slate-700 hover:border-slate-900')} onClick={() => setEditing((e) => !e)} aria-pressed={editing}>
+              <SlidersHorizontal size={14} /> <span className="max-sm:hidden">Budget</span>
+            </button>
           </div>
         </div>
 
-        {editing && <div className="mt-4"><ProfileEditor profile={profile} onChange={(p) => updateSettings({ hunter: p })} onClose={() => setEditing(false)} /></div>}
+        {editing && <div className="mt-3"><ProfileEditor profile={profile} onChange={(p) => updateSettings({ hunter: p })} onClose={() => setEditing(false)} /></div>}
 
         {shown.length === 0 ? (
-          <div className="mt-6 rounded-md border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
-            <p>No posts in this view for {windowLabel}.</p>{win < 5 && <p className="mt-1">The shops are scanned every hour, so posts from the last few minutes may not be in yet.</p>}
+          <div className="mt-6 rounded-md border border-dashed border-slate-300 px-6 py-12 text-center text-sm text-slate-500">
+            <p className="font-display text-xl text-slate-900">Nothing here yet.</p>
+            <p className="mt-1">No posts in this view for {windowLabel}.</p>
+            {win < 5 && <p className="mt-1">The shops are scanned every hour, so posts from the last few minutes may not be in yet.</p>}
             {win < 72 && (
-              <div className="mt-3 flex justify-center gap-2">
+              <div className="mt-4 flex justify-center gap-2">
                 {win < 24 && <button className="btn btn-secondary btn-sm" onClick={() => pickWin(24)}>Show last 24 hours</button>}
-                {win < 72 && <button className="btn btn-secondary btn-sm" onClick={() => pickWin(72)}>Show the last 3 days</button>}
+                <button className="btn btn-secondary btn-sm" onClick={() => pickWin(72)}>Show the last 3 days</button>
               </div>
             )}
           </div>
         ) : (
-          <>
-            {/* Desktop: the hunter table */}
-            <div className="mt-4 hidden overflow-x-auto md:block">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-slate-300 text-left text-[11px] uppercase tracking-[0.12em] text-slate-500">
-                    <th className="py-2 pr-4 font-semibold">Source / time</th>
-                    <th className="py-2 pr-4 font-semibold">Listing</th>
-                    <th className="py-2 pr-4 font-semibold">Price</th>
-                    <th className="py-2 pr-4 font-semibold">Specs</th>
-                    <th className="py-2 font-semibold">Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {shown.map((r) => (
-                    <tr key={r.id} className="border-b border-slate-200 align-top transition-colors hover:bg-surface">
-                      <td className="py-3 pr-4"><b className="text-slate-900">@{r.channel}</b><div className="text-xs text-slate-500">{relTime(r.postedAt, now)}</div></td>
-                      <td className="max-w-md py-3 pr-4">
-                        <a href={r.postUrl} target="_blank" rel="noreferrer" className="link-u inline-flex items-center gap-1 font-medium text-royal">Open original post <ExternalLink size={12} /></a>
-                        <p className="mt-1 line-clamp-2 text-slate-600">{r.text.replace(/\s+/g, ' ').slice(0, 180)}</p>
-                        <div className="mt-1 flex gap-2">
-                          {r.hasPhoto && <span className="inline-flex items-center gap-1 rounded bg-surface px-1.5 py-0.5 text-[11px] text-slate-600"><ImageIcon size={11} /> Photo attached</span>}
-                          {r.listing && <button className="text-[11px] font-medium text-slate-500 underline-offset-2 hover:text-slate-900 hover:underline" onClick={() => ui.openListing(r.listing!.id)}>Details</button>}
-                        </div>
-                      </td>
-                      <td className="num whitespace-nowrap py-3 pr-4 font-semibold text-slate-900">{r.priceEtb ? etb(r.priceEtb) : <span className="font-normal text-slate-400">Not stated</span>}</td>
-                      <td className="py-3 pr-4"><Specs row={r} /></td>
-                      <td className="py-3"><StatusTag row={r} /></td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+          <ol key={view + win} className="stagger mt-1 divide-y divide-slate-200 border-b border-slate-200">
+            {shown.map((r) => (
+              <li key={r.id} className="group relative grid grid-cols-[84px_1fr] gap-x-4 gap-y-1 py-4 transition-colors hover:bg-surface/60 sm:grid-cols-[128px_1fr_auto] sm:gap-x-6 sm:px-2">
+                {r.status === 'match' && <span aria-hidden className="absolute -left-3 top-4 bottom-4 w-[3px] rounded-full bg-royal sm:-left-1" />}
+                <button type="button" onClick={() => r.listing ? ui.openListing(r.listing.id) : window.open(r.postUrl, '_blank', 'noopener')}
+                  className="row-span-2 self-start overflow-hidden rounded-[3px] ring-1 ring-slate-200 sm:row-span-1" aria-label={`Open ${r.title}`}>
+                  {r.imageUrl
+                    ? <LaptopImage src={r.imageUrl} brand={r.brand ?? 'Laptop'} className="aspect-[4/3] w-full transition-transform duration-500 group-hover:scale-[1.04]" />
+                    : <div className="flex aspect-[4/3] w-full flex-col items-center justify-center bg-surface text-slate-400">
+                        {r.hasPhoto ? <ImageIcon size={20} strokeWidth={1.4} /> : <Laptop size={22} strokeWidth={1.3} />}
+                        <span className="mt-1 text-[9px] font-semibold uppercase tracking-wider">{r.hasPhoto ? 'Photo in post' : 'No photo'}</span>
+                      </div>}
+                </button>
 
-            {/* Phone: stacked rows */}
-            <ul className="mt-2 divide-y divide-slate-200 md:hidden">
-              {shown.map((r) => (
-                <li key={r.id} className="py-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="text-xs text-slate-500"><b className="text-slate-900">@{r.channel}</b> · {relTime(r.postedAt, now)}</div>
-                      <div className="num mt-1 text-lg font-semibold text-slate-900">{r.priceEtb ? etb(r.priceEtb) : <span className="text-base font-normal text-slate-400">Price not stated</span>}</div>
-                    </div>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
+                    <span className="font-semibold text-slate-800">@{r.channel}</span>
+                    <span aria-hidden>·</span>
+                    <span>{relTime(r.postedAt, now)}</span>
                     <StatusTag row={r} />
                   </div>
-                  <div className="mt-1 text-sm"><Specs row={r} /></div>
-                  <p className="mt-1 line-clamp-2 text-sm text-slate-600">{r.text.replace(/\s+/g, ' ').slice(0, 140)}</p>
-                  <div className="mt-2 flex flex-wrap items-center gap-3 text-sm">
-                    <a href={r.postUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-royal">Open original post <ExternalLink size={13} /></a>
-                    {r.listing && <button className="text-slate-500 hover:text-slate-900" onClick={() => ui.openListing(r.listing!.id)}>Details</button>}
-                    {r.hasPhoto && <span className="inline-flex items-center gap-1 text-xs text-slate-500"><ImageIcon size={12} /> Photo</span>}
+                  <h3 className="mt-1 line-clamp-2 font-display text-[17px] font-semibold leading-snug tracking-tight text-slate-900 sm:text-lg">{r.title}</h3>
+                  <div className="num mt-1 font-display text-xl font-semibold text-slate-900 sm:hidden">{r.priceEtb ? etb(r.priceEtb) : <span className="font-sans text-sm font-normal text-slate-400">Price not stated</span>}</div>
+                  <div className="mt-1 text-[13px]"><Specs row={r} /></div>
+                  {r.reasons.length > 0 && r.status !== 'sold' && <div className="mt-1 text-xs text-amber-700">Missing: {r.reasons.map((x) => x.replace(/ (not stated|unclear)$/i, '').toLowerCase()).join(', ')}</div>}
+                  <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px]">
+                    <a href={r.postUrl} target="_blank" rel="noreferrer" className="link-u inline-flex items-center gap-1 font-semibold text-royal">Open original post <ExternalLink size={12} /></a>
+                    {r.listing && <button className="text-slate-500 transition-colors hover:text-slate-900" onClick={() => ui.openListing(r.listing!.id)}>Details</button>}
                   </div>
-                </li>
-              ))}
-            </ul>
-          </>
+                </div>
+
+                <div className="hidden text-right sm:block">
+                  <div className="num whitespace-nowrap font-display text-2xl font-semibold tracking-tight text-slate-900">{r.priceEtb ? etb(r.priceEtb) : <span className="font-sans text-sm font-normal text-slate-400">Price not stated</span>}</div>
+                  {r.listing && r.priceEtb && r.status === 'match' && <div className="mt-1 text-[11px] text-slate-500">within {etbK(profile.minEtb)}–{etbK(profile.maxEtb)}</div>}
+                </div>
+              </li>
+            ))}
+          </ol>
         )}
       </section>
 
       <p className="text-xs text-slate-500">
-        Budget: {etb(profile.minEtb)}–{etb(profile.maxEtb)} · Brands: {profile.brands.map(brandLabel).join(', ') || 'none'} · New and used ·{' '}
-        <button className="underline underline-offset-2 hover:text-slate-900" onClick={() => setEditing(true)}>change</button>
+        Budget {etb(profile.minEtb)}–{etb(profile.maxEtb)} · {profile.brands.map(brandLabel).join(', ') || 'no brands'} · new and used ·{' '}
+        <button className="link-u text-slate-700" onClick={() => setEditing(true)}>change</button>
       </p>
     </div>
   );
