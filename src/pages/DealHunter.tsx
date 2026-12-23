@@ -182,13 +182,7 @@ export default function DealHunter() {
 
   return (
     <div className="stagger space-y-6 sm:space-y-8">
-      <header className="border-b border-slate-900 pb-4">
-        <div className="kicker">Private sourcing dashboard · Dashboard alerts only</div>
-        <h1 className="mt-2 font-display text-[clamp(1.9rem,6vw,3.2rem)] font-semibold leading-[1.02] tracking-tight text-slate-900">Ethiopia Laptop Deal Hunter</h1>
-        <p className="mt-2 max-w-2xl text-sm text-slate-600">
-          Laptop posts from Addis Ababa Telegram shops, {windowLabel}. The shops are scanned every 5 hours, so the 1–3 hour views are often empty between scans. Matches are posts in your budget and brands that aren't sold. Posts with a missing price, brand or spec also go to Needs review.
-        </p>
-      </header>
+      <h1 className="sr-only">Ethiopia Laptop Deal Hunter</h1>
 
       <ScanPanel />
 
@@ -229,7 +223,7 @@ export default function DealHunter() {
 
         {shown.length === 0 ? (
           <div className="mt-6 rounded-md border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
-            <p>No posts in this view for {windowLabel}.</p>{win < 5 && <p className="mt-1">The shops are scanned every 5 hours, so very recent posts may not be in yet.</p>}
+            <p>No posts in this view for {windowLabel}.</p>{win < 5 && <p className="mt-1">The shops are scanned every hour, so posts from the last few minutes may not be in yet.</p>}
             {win < 72 && (
               <div className="mt-3 flex justify-center gap-2">
                 {win < 24 && <button className="btn btn-secondary btn-sm" onClick={() => pickWin(24)}>Show last 24 hours</button>}

@@ -107,7 +107,7 @@ export default function SettingsPage() {
           </div>
           <hr className="border-slate-200" />
           <div className="font-semibold">Backend connector</div>
-          <Notice>Telegram shop channels are read by a scheduled job (GitHub Actions, every 5 hours) that writes the live feed file. There is no other backend: Jiji/Facebook aren't fetched, alerts only run while the app is open, and Telegram/email delivery isn't wired up.</Notice>
+          <Notice>Telegram shop channels are read by a scheduled job (GitHub Actions, every hour) that writes the live feed file. There is no other backend: Jiji/Facebook aren't fetched, alerts only run while the app is open, and Telegram/email delivery isn't wired up.</Notice>
           <div><label className="label">Live feed file URL</label>
             <div className="flex gap-2">
               <input className="input" value={s.liveFeedUrl} onChange={(e) => updateSettings({ liveFeedUrl: e.target.value })} />

@@ -31,7 +31,7 @@ npm run fetch:live      # writes public/live-listings.json
 - Channels live in `scripts/channels.json` (19 Addis shop channels to start). Only public channels with a web preview (`t.me/s/<name>`) work.
 - Optional `GEMINI_API_KEY` improves field extraction.
 - The app loads `./live-listings.json` on start and every 30 minutes, merging new posts while keeping your saves, pipeline stages and notes.
-- `.github/workflows/fetch-live-listings.yml` runs the fetcher every 5 hours and commits the file, so any host that deploys from the repo (Vercel, Netlify, Cloudflare Pages) serves fresh listings.
+- `.github/workflows/fetch-live-listings.yml` runs the fetcher every hour and commits the file, so any host that deploys from the repo (Vercel, Netlify, Cloudflare Pages) serves fresh listings.
 - Behind a proxy, run with `NODE_USE_ENV_PROXY=1`.
 
 ## Bring it into Google AI Studio

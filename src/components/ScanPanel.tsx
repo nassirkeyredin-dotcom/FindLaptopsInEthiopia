@@ -4,12 +4,12 @@ import { useStore } from '../lib/store';
 import { relTime } from '../lib/format';
 import { cx } from './ui';
 
-/** The shops are re-read by a scheduled job at minute 17 of hours 0, 5, 10, 15 and 20 UTC. */
+/** The shops are re-read by a scheduled job at minute 17 of every hour (GitHub may start it a few minutes late). */
 function nextScheduledScan(now = Date.now()) {
   const d = new Date(now);
   for (let add = 0; add < 48; add++) {
     const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), d.getUTCHours() + add, 17));
-    if (t.getUTCHours() % 5 === 0 && +t > now) return t;
+    if (+t > now) return t;
   }
   return null;
 }
@@ -49,7 +49,7 @@ export function ScanPanel() {
               : liveFeed.state === 'loading' ? 'Loading the latest scan…' : `Scan results unavailable${liveFeed.error ? `: ${liveFeed.error}` : '.'}`}
           </div>
           <div className="mt-0.5 text-xs text-slate-500">
-            Shops are scanned automatically every 5 hours{next ? `; next around ${next.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : ''}.
+            Shops are scanned automatically every hour{next ? `; next around ${next.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : ''}.
             {result && <span className="ml-1 font-medium text-slate-800">{result}</span>}
           </div>
         </div>

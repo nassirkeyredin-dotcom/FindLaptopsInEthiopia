@@ -251,7 +251,7 @@ export default function Sources() {
           <>
             <div className="text-sm text-slate-700">
               <b>{liveFeed.count}</b> laptop listings read from public Telegram shop channels. The fetcher last ran <b>{relTime(liveFeed.generatedAt, now)}</b>
-              {liveFeed.generatedAt && <> ({new Date(liveFeed.generatedAt).toLocaleString()})</>}. It runs every 5 hours as a scheduled job, and this page reloads its output every 30 minutes while open.
+              {liveFeed.generatedAt && <> ({new Date(liveFeed.generatedAt).toLocaleString()})</>}. It runs every hour as a scheduled job, and this page reloads its output every 30 minutes while open.
             </div>
             {liveFeed.sources && (
               <div className="mt-2 flex flex-wrap gap-2">
