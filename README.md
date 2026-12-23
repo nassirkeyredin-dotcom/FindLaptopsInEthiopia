@@ -99,3 +99,7 @@ Everything is in `localStorage` under `eldf:state:v1`. Settings → **Repair dat
 - Telegram/email alert delivery is placeholder only.
 - A browser-side Gemini key is visible to anyone using that browser; for public deployment, proxy Gemini calls through a backend.
 - DEMO prices are rough illustrations, not market quotes.
+
+## Deal Hunter MVP (separate Python app)
+
+`deal-hunter-mvp/` holds a separate FastAPI + Telethon starter app. It is not part of the live website and the GitHub Pages build ignores it. To run it on your own computer, follow `deal-hunter-mvp/README.md`. It needs your own Telegram API ID and hash, so keep its `.env` and session file private. They are already in `.gitignore`.

@@ -4,3 +4,11 @@ dist
 .env.local
 *.local
 public/img
+
+# Deal Hunter MVP (Python) local files
+deal-hunter-mvp/.env
+deal-hunter-mvp/*.session
+deal-hunter-mvp/deals.db
+deal-hunter-mvp/media/
+deal-hunter-mvp/__pycache__/
+deal-hunter-mvp/app/__pycache__/
