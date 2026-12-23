@@ -32,6 +32,12 @@ interface Row {
 }
 
 const isChromebook = (t: string) => /chromebook/i.test(t);
+const STAT_HUE: Record<string, string> = {
+  'Active sources': '#2563eb',  // blue
+  'Posts collected': '#0d9488', // teal
+  'Budget matches': '#059669',  // emerald
+  'Needs review': '#d97706',    // amber
+};
 const etbK = (n: number) => (n >= 1000 ? `${Math.round(n / 1000)}k` : String(n));
 const brandLabel = (b: string) => (b === 'Google' ? 'Google Chromebook' : b);
 
@@ -192,19 +198,19 @@ export default function DealHunter() {
 
       <ScanPanel />
 
-      {/* Editorial stat strip: big serif numbers between hairlines */}
-      <section className="stagger grid grid-cols-2 border-y border-slate-900 md:grid-cols-4">
-        {stats.map((s, i) => {
+      {/* Four coloured stat boxes; each tint is mixed into the card colour so it works in light and dark */}
+      <section className="stagger grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+        {stats.map((s) => {
           const active = s.view === view;
+          const hue = STAT_HUE[s.label];
           return (
             <button key={s.label} disabled={!s.view} onClick={() => s.view && setView(s.view)}
-              className={cx('group relative px-1 py-4 text-left transition-colors sm:px-5 sm:py-5',
-                i % 2 === 1 && 'border-l border-slate-200 pl-4', i >= 2 && 'border-t border-slate-200 md:border-t-0', i === 2 && 'md:border-l md:pl-5 max-md:!border-l-0 max-md:pl-1',
-                s.view && 'enabled:hover:bg-surface/70')}>
-              <span className={cx('absolute inset-x-0 top-0 h-[3px] origin-left bg-royal transition-transform duration-300', active ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-50')} />
-              <div className="kicker">{s.label}</div>
-              <div className={cx('num mt-1 font-display text-4xl font-semibold leading-none tracking-tight sm:text-5xl', s.label === 'Budget matches' ? 'text-royal' : 'text-slate-900')}>{s.value}</div>
-              <div className="mt-1.5 text-xs text-slate-500">{statCaption[s.label]}</div>
+              style={{ background: `color-mix(in oklab, ${hue} ${active ? 22 : 13}%, var(--card))`, borderColor: `color-mix(in oklab, ${hue} ${active ? 70 : 30}%, var(--card))` }}
+              className={cx('group relative overflow-hidden rounded-lg border-2 p-4 text-left transition-[transform,box-shadow] duration-200 sm:p-5', s.view && 'enabled:hover:-translate-y-0.5 enabled:hover:shadow-md', active && 'shadow-sm')}>
+              <span aria-hidden className="absolute -right-6 -top-6 h-20 w-20 rounded-full opacity-25" style={{ background: hue }} />
+              <div className="kicker" style={{ color: `color-mix(in oklab, ${hue} 75%, var(--ink))` }}>{s.label}</div>
+              <div className="num mt-1 font-display text-4xl font-semibold leading-none tracking-tight sm:text-5xl" style={{ color: `color-mix(in oklab, ${hue} 80%, var(--ink))` }}>{s.value}</div>
+              <div className="mt-1.5 text-xs text-slate-600">{statCaption[s.label]}</div>
             </button>
           );
         })}
