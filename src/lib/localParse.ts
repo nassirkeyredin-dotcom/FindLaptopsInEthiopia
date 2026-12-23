@@ -117,6 +117,10 @@ export function localParseListing(text: string): ParsedListing {
       const num = cpu[3].match(/^\d+/)![0];
       f.cpuGen = num.length === 5 ? parseInt(num.slice(0, 2), 10) : parseInt(num[0], 10);
     }
+  } else if (/\b(celeron|pentium|athlon|snapdragon|mediatek)\b(?:\s*(?:silver|gold)?\s*([a-z]?\d{3,5}[a-z]?)\b(?!\s*(?:gb|tb)))?/i.test(t)) {
+    const m = t.match(/\b(celeron|pentium|athlon|snapdragon|mediatek)\b(?:\s*(?:silver|gold)?\s*([a-z]?\d{3,5}[a-z]?)\b(?!\s*(?:gb|tb)))?/i)!;
+    const fam = m[1][0].toUpperCase() + m[1].slice(1).toLowerCase();
+    f.cpu = m[2] ? `${fam} ${m[2].toUpperCase()}` : fam;
   } else if (/(?:core\s*)?ultra\s*([579])\b/i.test(t)) {
     const m = t.match(/(?:core\s*)?ultra\s*([579])\b/i)!;
     f.cpu = `Core Ultra ${m[1]}`;

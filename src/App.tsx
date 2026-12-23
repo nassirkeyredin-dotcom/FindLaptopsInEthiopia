@@ -223,14 +223,14 @@ export default function App() {
               <span className="font-display text-xl font-black italic leading-none text-royal min-[410px]:hidden">L</span>
               <div className="kicker hidden sm:block">{today}</div>
               <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
-                <div className="flex items-center rounded-full border border-slate-300 p-0.5 text-xs sm:text-[13px]" role="group" aria-label="Posted within">
+                {page !== 'dashboard' && <div className="flex items-center rounded-full border border-slate-300 p-0.5 text-xs sm:text-[13px]" role="group" aria-label="Posted within">
                   {([[12, '12h'], [24, '24h'], [0, 'All']] as const).map(([h, label]) => (
                     <button key={h} type="button" aria-pressed={fw === h}
                       className={cx('rounded-full px-2.5 py-1 font-medium transition-colors sm:px-3', fw === h ? 'bg-slate-900 text-paper' : 'text-slate-600 hover:text-slate-900')}
                       title={h ? `Only posts from the last ${h} hours` : 'All unsold posts from the last 30 days'}
                       onClick={() => updateSettings({ freshWindowHours: h })}>{label}</button>
                   ))}
-                </div>
+                </div>}
                 <button type="button" onClick={() => updateSettings({ addisOnly: !state.settings.addisOnly })} aria-pressed={state.settings.addisOnly}
                   title={state.settings.addisOnly ? 'Showing Addis Ababa only. Tap to include other cities.' : 'Showing all cities. Tap for Addis Ababa only.'}
                   className={cx('whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium transition-colors sm:px-3 sm:text-[13px]', state.settings.addisOnly ? 'border-royal text-royal' : 'border-slate-300 text-slate-500')}>

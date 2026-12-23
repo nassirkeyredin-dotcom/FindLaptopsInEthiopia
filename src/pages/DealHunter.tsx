@@ -59,7 +59,7 @@ function fromListing(l: Listing, p: HunterProfile): Row {
     brand: l.brand === 'Unknown' ? null : l.brand, cpu: (l.aiEstimatedFields ?? []).includes('cpu') ? null : l.cpu,
     ramGb: (l.aiEstimatedFields ?? []).includes('ramGb') ? null : l.ramGb,
     storage: (l.aiEstimatedFields ?? []).includes('storageGb') ? null : `${l.storageGb >= 1000 ? l.storageGb / 1000 + 'TB' : l.storageGb + 'GB'} ${l.storageType}`,
-    status: sold ? 'sold' : match && !reasons.length ? 'match' : reasons.length ? 'review' : 'other',
+    status: sold ? 'sold' : match ? 'match' : reasons.length ? 'review' : 'other',
     reasons, listing: l,
   };
 }
@@ -82,7 +82,7 @@ function StatusTag({ row }: { row: Row }) {
   return (
     <div className="space-y-1">
       <span className={cx('inline-block whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset', cls)}>{label}</span>
-      {row.status === 'review' && <div className="text-[11px] leading-snug text-slate-500">{row.reasons.join(' · ')}</div>}
+      {row.reasons.length > 0 && row.status !== 'sold' && <div className="text-[11px] leading-snug text-slate-500">{row.reasons.join(' · ')}</div>}
     </div>
   );
 }
@@ -132,7 +132,9 @@ export default function DealHunter() {
   const profile = state.settings.hunter ?? DEFAULT_HUNTER;
   const [view, setView] = useState<View>('matches');
   const [editing, setEditing] = useState(false);
-  const win = state.settings.freshWindowHours ?? 0;
+  // Like the Mac app, this page shows every recent post by default; it has its own time filter.
+  const [win, setWin] = useState<number>(() => Number(sessionStorage.getItem('eldf:hunterWin') ?? 0));
+  const pickWin = (h: number) => { setWin(h); sessionStorage.setItem('eldf:hunterWin', String(h)); };
 
   const rows = useMemo(() => {
     const inWindow = (iso: string) => !(win > 0 && hoursSince(iso, now) > win);
@@ -144,17 +146,26 @@ export default function DealHunter() {
     const unpriced = (liveFeed.review ?? [])
       .filter((r) => !ids.has(r.id) && (!state.settings.addisOnly || r.city.toLowerCase().includes('addis')) && inWindow(r.postedAt))
       .map(fromReview);
-    return [...listed, ...unpriced].sort((a, b) => +new Date(b.postedAt) - +new Date(a.postedAt));
+    // The same ad reposted by a sister channel (same text and price) is shown once.
+    const seen = new Set<string>();
+    return [...listed, ...unpriced]
+      .sort((a, b) => +new Date(b.postedAt) - +new Date(a.postedAt))
+      .filter((r) => {
+        const key = `${r.priceEtb ?? ''}|${r.text.replace(/\W+/g, '').toLowerCase().slice(0, 80)}`;
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      });
   }, [all, liveFeed.review, profile, state.settings.addisOnly, win, now]);
 
   const counts = {
     matches: rows.filter((r) => r.status === 'match').length,
-    review: rows.filter((r) => r.status === 'review').length,
+    review: rows.filter((r) => r.status !== 'sold' && r.reasons.length > 0).length,
     all: rows.length,
   };
-  const shown = rows.filter((r) => (view === 'all' ? true : view === 'matches' ? r.status === 'match' : r.status === 'review')).slice(0, 200);
+  const shown = rows.filter((r) => (view === 'all' ? true : view === 'matches' ? r.status === 'match' : r.status !== 'sold' && r.reasons.length > 0)).slice(0, 200);
   const sources = liveFeed.sources?.filter((s) => s.ok).length ?? new Set(state.listings.filter((l) => inMarket(l, state.settings)).map((l) => l.sellerId)).size;
-  const windowLabel = win > 0 ? `last ${win} hours` : 'all recent posts';
+  const windowLabel = win > 0 ? `last ${win} hours` : 'the last 30 days';
 
   const stats: { label: string; value: number; view?: View }[] = [
     { label: 'Active sources', value: sources },
@@ -174,7 +185,7 @@ export default function DealHunter() {
         <div className="kicker">Private sourcing dashboard · Dashboard alerts only</div>
         <h1 className="mt-2 font-display text-[clamp(1.9rem,6vw,3.2rem)] font-semibold leading-[1.02] tracking-tight text-slate-900">Ethiopia Laptop Deal Hunter</h1>
         <p className="mt-2 max-w-2xl text-sm text-slate-600">
-          Laptop posts from Addis Ababa Telegram shops, {windowLabel}. Matches are posts in your budget and brands with every key detail stated. Anything the reader had to guess goes to review.
+          Laptop posts from Addis Ababa Telegram shops, {windowLabel}. Matches are posts in your budget and brands that aren't sold. Posts with a missing price, brand or spec also go to Needs review.
         </p>
       </header>
 
@@ -200,7 +211,15 @@ export default function DealHunter() {
               </button>
             ))}
           </nav>
-          <button className="btn btn-ghost btn-sm mb-1" onClick={() => setEditing((e) => !e)}><SlidersHorizontal size={14} /> Budget profile</button>
+          <div className="mb-1 flex items-center gap-2">
+            <select aria-label="Posted within" className="input !w-auto !py-1 text-xs" value={win} onChange={(e) => pickWin(Number(e.target.value))}>
+              <option value={0}>Any time (30 days)</option>
+              <option value={24}>Last 24 hours</option>
+              <option value={12}>Last 12 hours</option>
+              <option value={5}>Last 5 hours</option>
+            </select>
+            <button className="btn btn-ghost btn-sm" onClick={() => setEditing((e) => !e)}><SlidersHorizontal size={14} /> Budget profile</button>
+          </div>
         </div>
 
         {editing && <div className="mt-4"><ProfileEditor profile={profile} onChange={(p) => updateSettings({ hunter: p })} onClose={() => setEditing(false)} /></div>}
@@ -210,8 +229,8 @@ export default function DealHunter() {
             <p>No posts in this view for the {windowLabel}.</p>
             {win > 0 && (
               <div className="mt-3 flex justify-center gap-2">
-                {win < 24 && <button className="btn btn-secondary btn-sm" onClick={() => updateSettings({ freshWindowHours: 24 })}>Show last 24 hours</button>}
-                <button className="btn btn-secondary btn-sm" onClick={() => updateSettings({ freshWindowHours: 0 })}>Show all recent posts</button>
+                {win < 24 && <button className="btn btn-secondary btn-sm" onClick={() => pickWin(24)}>Show last 24 hours</button>}
+                <button className="btn btn-secondary btn-sm" onClick={() => pickWin(0)}>Show the last 30 days</button>
               </div>
             )}
           </div>
