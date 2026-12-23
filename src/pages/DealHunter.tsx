@@ -133,11 +133,12 @@ export default function DealHunter() {
   const [view, setView] = useState<View>('matches');
   const [editing, setEditing] = useState(false);
   // Like the Mac app, this page shows every recent post by default; it has its own time filter.
-  const [win, setWin] = useState<number>(() => Number(sessionStorage.getItem('eldf:hunterWin') ?? 0));
+  // Choices run from 1 hour to 3 days; nothing older than 3 days is shown here.
+  const [win, setWin] = useState<number>(() => { const v = Number(sessionStorage.getItem('eldf:hunterWin')); return [1, 3, 5, 12, 24, 72].includes(v) ? v : 72; });
   const pickWin = (h: number) => { setWin(h); sessionStorage.setItem('eldf:hunterWin', String(h)); };
 
   const rows = useMemo(() => {
-    const inWindow = (iso: string) => !(win > 0 && hoursSince(iso, now) > win);
+    const inWindow = (iso: string) => hoursSince(iso, now) <= win;
     const listed = all
       .map((s) => s.listing)
       .filter((l) => (!state.settings.addisOnly || l.city.toLowerCase().includes('addis')) && inWindow(l.postedAt))
@@ -165,7 +166,7 @@ export default function DealHunter() {
   };
   const shown = rows.filter((r) => (view === 'all' ? true : view === 'matches' ? r.status === 'match' : r.status !== 'sold' && r.reasons.length > 0)).slice(0, 200);
   const sources = liveFeed.sources?.filter((s) => s.ok).length ?? new Set(state.listings.filter((l) => inMarket(l, state.settings)).map((l) => l.sellerId)).size;
-  const windowLabel = win > 0 ? `last ${win} hours` : 'the last 30 days';
+  const windowLabel = win === 72 ? 'the last 3 days' : win === 1 ? 'the last hour' : `the last ${win} hours`;
 
   const stats: { label: string; value: number; view?: View }[] = [
     { label: 'Active sources', value: sources },
@@ -185,7 +186,7 @@ export default function DealHunter() {
         <div className="kicker">Private sourcing dashboard · Dashboard alerts only</div>
         <h1 className="mt-2 font-display text-[clamp(1.9rem,6vw,3.2rem)] font-semibold leading-[1.02] tracking-tight text-slate-900">Ethiopia Laptop Deal Hunter</h1>
         <p className="mt-2 max-w-2xl text-sm text-slate-600">
-          Laptop posts from Addis Ababa Telegram shops, {windowLabel}. Matches are posts in your budget and brands that aren't sold. Posts with a missing price, brand or spec also go to Needs review.
+          Laptop posts from Addis Ababa Telegram shops, {windowLabel}. The shops are scanned every 5 hours, so the 1–3 hour views are often empty between scans. Matches are posts in your budget and brands that aren't sold. Posts with a missing price, brand or spec also go to Needs review.
         </p>
       </header>
 
@@ -213,10 +214,12 @@ export default function DealHunter() {
           </nav>
           <div className="mb-1 flex items-center gap-2">
             <select aria-label="Posted within" className="input !w-auto !py-1 text-xs" value={win} onChange={(e) => pickWin(Number(e.target.value))}>
-              <option value={0}>Any time (30 days)</option>
+              <option value={72}>Last 3 days</option>
               <option value={24}>Last 24 hours</option>
               <option value={12}>Last 12 hours</option>
               <option value={5}>Last 5 hours</option>
+              <option value={3}>Last 3 hours</option>
+              <option value={1}>Last 1 hour</option>
             </select>
             <button className="btn btn-ghost btn-sm" onClick={() => setEditing((e) => !e)}><SlidersHorizontal size={14} /> Budget profile</button>
           </div>
@@ -226,11 +229,11 @@ export default function DealHunter() {
 
         {shown.length === 0 ? (
           <div className="mt-6 rounded-md border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
-            <p>No posts in this view for the {windowLabel}.</p>
-            {win > 0 && (
+            <p>No posts in this view for {windowLabel}.</p>{win < 5 && <p className="mt-1">The shops are scanned every 5 hours, so very recent posts may not be in yet.</p>}
+            {win < 72 && (
               <div className="mt-3 flex justify-center gap-2">
                 {win < 24 && <button className="btn btn-secondary btn-sm" onClick={() => pickWin(24)}>Show last 24 hours</button>}
-                <button className="btn btn-secondary btn-sm" onClick={() => pickWin(0)}>Show the last 30 days</button>
+                {win < 72 && <button className="btn btn-secondary btn-sm" onClick={() => pickWin(72)}>Show the last 3 days</button>}
               </div>
             )}
           </div>
