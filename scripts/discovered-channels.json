@@ -35,6 +35,15 @@
    "foundVia": "web search",
    "firstSeen": "2026-12-22T07:57:12.819Z",
    "laptopPosts": 3
+  },
+  {
+   "username": "abcomputer16",
+   "name": "AB COMPUTER",
+   "city": "Addis Ababa",
+   "subCity": null,
+   "foundVia": "forwarded post on @httpsabcomputer16",
+   "firstSeen": "2026-12-23T06:00:17.581Z",
+   "laptopPosts": 4
   }
  ],
  "rejected": [
@@ -172,7 +181,17 @@
    "username": "techinethio",
    "reason": "only 0 priced laptop posts in 30 days",
    "checkedAt": "2026-12-22T07:57:12.819Z"
+  },
+  {
+   "username": "maccomputer71",
+   "reason": "not a public channel with a post preview",
+   "checkedAt": "2026-12-23T06:00:17.581Z"
+  },
+  {
+   "username": "abrhamkasa",
+   "reason": "not a public channel with a post preview",
+   "checkedAt": "2026-12-23T06:00:17.581Z"
   }
  ],
- "checkedAt": "2026-12-22T07:57:12.819Z"
+ "checkedAt": "2026-12-23T06:00:17.581Z"
 }
