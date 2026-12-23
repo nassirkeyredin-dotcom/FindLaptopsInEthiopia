@@ -188,9 +188,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const loadLiveFeed = useCallback(async (opts?: { quiet?: boolean }) => {
     const url = stateRef.current.settings.liveFeedUrl || DEFAULT_SETTINGS.liveFeedUrl;
-    setLiveFeed((f) => ({ ...f, url, state: 'loading' }));
+    setLiveFeed((f) => (opts?.quiet && f.state === 'ok' ? f : { ...f, url, state: 'loading' })); // background refreshes don't flash "Loading"
     try {
-      const res = await fetch(url, { cache: 'no-store' });
+      // A unique query string gets past GitHub Pages' 10-minute cache, so a press always sees the newest scan.
+      const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}t=${Date.now()}`, { cache: 'no-store' });
       if (res.status === 404) { setLiveFeed({ url, state: 'missing', error: 'No live listings file found yet. The scheduled fetcher has not run for this copy of the app.' }); return null; }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json() as { generatedAt?: string; sources?: LiveFeedStatus['sources']; listings?: Listing[]; verification?: Record<string, number>; review?: LiveFeedStatus['review'] };
@@ -243,8 +244,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     loadLiveFeed({ quiet: true });
-    const t = setInterval(() => loadLiveFeed({ quiet: true }), 30 * 60_000);
-    return () => clearInterval(t);
+    // Keep the page current on its own: every 5 minutes, and whenever the tab comes back into view.
+    const t = setInterval(() => loadLiveFeed({ quiet: true }), 5 * 60_000);
+    const onVisible = () => { if (document.visibilityState === 'visible') loadLiveFeed({ quiet: true }); };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', onVisible); };
   }, [loadLiveFeed]);
 
   const api = useMemo<StoreApi>(() => ({
