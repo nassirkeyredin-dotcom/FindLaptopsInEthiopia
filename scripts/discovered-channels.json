@@ -191,7 +191,12 @@
    "username": "abrhamkasa",
    "reason": "not a public channel with a post preview",
    "checkedAt": "2026-12-23T06:00:17.581Z"
+  },
+  {
+   "username": "mocarmarket",
+   "reason": "only 0 priced laptop posts in 30 days",
+   "checkedAt": "2026-12-25T05:09:17.405Z"
   }
  ],
- "checkedAt": "2026-12-24T05:06:41.349Z"
+ "checkedAt": "2026-12-25T05:09:17.405Z"
 }
