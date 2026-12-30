@@ -196,7 +196,12 @@
    "username": "mocarmarket",
    "reason": "only 0 priced laptop posts in 30 days",
    "checkedAt": "2026-12-25T05:09:17.405Z"
+  },
+  {
+   "username": "nebiyu_anteneh",
+   "reason": "not a public channel with a post preview",
+   "checkedAt": "2026-12-30T05:11:01.467Z"
   }
  ],
- "checkedAt": "2026-12-28T05:26:17.886Z"
+ "checkedAt": "2026-12-30T05:11:01.467Z"
 }
